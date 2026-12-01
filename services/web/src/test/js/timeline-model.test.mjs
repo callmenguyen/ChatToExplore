@@ -1,7 +1,7 @@
 // Timeline layout (Timeline.md §2, TL-17/18): grouping under rulers, reading position, axis fill.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialLayout, placeCard, lastAtOrAbove, axisFill, yearToY } from '../../main/webapp/static/js/timeline-model.js';
+import { initialLayout, placeCard, lastAtOrAbove, axisFill, yearToY, yToYear, reignsAt } from '../../main/webapp/static/js/timeline-model.js';
 
 const r = (id, year, name, reignEnd = year) => ({ id, kind: 'ruler', anchorYear: year, name, reignEnd });
 const f = (id, year, name) => ({ id, kind: 'figure', anchorYear: year, name });
@@ -14,8 +14,6 @@ test('TL-17 gap follows the years since the previous card, across chunks; no gro
   assert.deepEqual(placed.map((p) => p.gapYears), [0, 1525, 3, 0, 30, 2]);
   assert.deepEqual(placed.map((p) => p.kind), ['figure', 'ruler', 'figure', 'figure', 'ruler', 'figure']);
   assert.ok(placed.every((p) => !('inReign' in p)));
-  assert.deepEqual(placed.map((p) => p.rulerName), [null, 'Trần Thái Tông', 'Trần Thái Tông', 'Trần Thái Tông',
-    'Trần Thánh Tông', 'Trần Thánh Tông']);
 });
 
 test('a year label starts each new anchor year, also across chunks (state carries over)', () => {
@@ -72,4 +70,24 @@ test('yearToY interpolates inside gaps and clamps outside the loaded cards', () 
   assert.equal(yearToY(pts, 1400), 304);
   assert.equal(yearToY(pts, 1000), 0);
   assert.equal(yearToY([], 5), 0);
+});
+
+test('yToYear inverts yearToY in gaps, gives the card year inside a card, and clamps outside', () => {
+  const pts = [{ year: 1225, top: 0, bottom: 60 }, { year: 1228, top: 100, bottom: 144 }, { year: 1258, top: 244, bottom: 304 }];
+  assert.equal(yToYear(pts, 30), 1225);
+  assert.equal(yToYear(pts, 80), 1225 + 0.5 * 3);
+  assert.equal(yToYear(pts, 194), 1243);
+  assert.equal(yToYear(pts, yearToY(pts, 1250)), 1250);
+  assert.equal(yToYear(pts, -50), 1225);
+  assert.equal(yToYear(pts, 9999), 1258);
+  assert.equal(yToYear([], 5), null);
+});
+
+test('TL-18 reigns in progress: none between reigns (no chip), all of them when reigns overlap', () => {
+  const reigns = [{ name: 'Triệu Thuật Dương Vương', start: -124, end: -112 }, { name: 'Chúa Sãi', start: 1613, end: 1635 },
+    { name: 'Lê Thần Tông', start: 1619, end: 1662 }, { name: 'Trịnh Tráng', start: 1623, end: 1657 }];
+  assert.deepEqual(reignsAt(reigns, 112), []);
+  assert.deepEqual(reignsAt(reigns, -112).map((r) => r.name), ['Triệu Thuật Dương Vương']);
+  assert.deepEqual(reignsAt(reigns, 1630).map((r) => r.name), ['Chúa Sãi', 'Lê Thần Tông', 'Trịnh Tráng']);
+  assert.deepEqual(reignsAt(reigns, null), []);
 });

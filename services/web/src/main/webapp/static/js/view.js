@@ -75,7 +75,6 @@ export function appendCards(track, cards, layout) {
       entry.dataset.reignId = place.hostId;
     }
     if (place.kind === 'ruler') entry.dataset.reignEnd = place.reignEnd;
-    if (place.rulerName) entry.dataset.ruler = place.rulerName;
     if (place.yearLabel) {
       entry.classList.add('entry--new-year');
       entry.append(el('span', 'entry__year', place.yearLabel));

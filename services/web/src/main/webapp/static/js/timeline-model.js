@@ -2,7 +2,7 @@
 import { formatYear } from './years.js';
 
 export function initialLayout() {
-  return { lastYear: undefined, ruler: null, lanes: [], reigns: [] };
+  return { lastYear: undefined, lanes: [], reigns: [] };
 }
 
 /** First lane free before `start` (its last reign ended earlier); the lane then holds the reign until `end`. */
@@ -18,8 +18,8 @@ function takeLane(lanes, start, end) {
  * (gapYears = years since the previous card, 0 for the first). A year label starts each new anchor year.
  * Each ruler gets a reign line (sub-timeline) in a lane, from reign start to reign end; overlapping reigns get
  * different lanes. A figure born during a reign is pinned to that reign's line (the latest reign to have begun
- * when several overlap). rulerName (the last ruler card so far) feeds the reading chip.
- * Returns { kind, yearLabel, gapYears, rulerName, lane, hostId, reignEnd } and advances the layout state.
+ * when several overlap).
+ * Returns { kind, yearLabel, gapYears, lane, hostId, reignEnd } and advances the layout state.
  */
 export function placeCard(card, layout) {
   const ruler = card.kind === 'ruler';
@@ -32,7 +32,6 @@ export function placeCard(card, layout) {
   let hostId = null;
   let reignEnd = null;
   if (ruler) {
-    layout.ruler = { id: card.id, name: card.name };
     reignEnd = Math.max(card.reignEnd ?? year, year);
     lane = takeLane(layout.lanes, year, reignEnd);
     hostId = card.id;
@@ -41,7 +40,7 @@ export function placeCard(card, layout) {
     const host = layout.reigns.filter((r) => r.start <= year).at(-1);
     if (host) ({ lane, id: hostId } = host);
   }
-  return { kind: ruler ? 'ruler' : 'figure', yearLabel, gapYears, rulerName: layout.ruler?.name ?? null, lane, hostId, reignEnd };
+  return { kind: ruler ? 'ruler' : 'figure', yearLabel, gapYears, lane, hostId, reignEnd };
 }
 
 /**
@@ -56,6 +55,23 @@ export function yearToY(points, year) {
   const b = points[i + 1];
   if (!b) return a.bottom;
   return a.bottom + ((year - a.year) / (b.year - a.year)) * (b.top - a.bottom);
+}
+
+/** Inverse of yearToY: the year at a vertical position (inside a card: that card's year; in a gap: interpolated). */
+export function yToYear(points, y) {
+  if (!points.length) return null;
+  const i = lastAtOrAbove(points.map((p) => p.top), y);
+  if (i < 0) return points[0].year;
+  const a = points[i];
+  const b = points[i + 1];
+  if (y <= a.bottom || !b) return a.year;
+  return a.year + ((y - a.bottom) / (b.top - a.bottom)) * (b.year - a.year);
+}
+
+/** Reigns in progress in a year ([{ name, start, end }]), oldest first; empty between reigns. */
+export function reignsAt(reigns, year) {
+  if (year === null) return [];
+  return reigns.filter((r) => r.start <= year && year <= r.end).sort((x, y) => x.start - y.start);
 }
 
 /** Index of the last offset ≤ y in an ascending list (−1 when y is above all of them). Binary search. */
