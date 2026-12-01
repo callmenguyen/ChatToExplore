@@ -44,3 +44,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously.
 - **Decisions:** schema written by Claude (data contract, not delegated); `anchor_year` as a STORED generated column with index `(anchor_year, kind, id)`; CHECK constraints for ruler reigns and date order; DB users created in `V2` from Flyway placeholders fed by `.env` (rotation = manual `ALTER USER`, applied migrations are never edited); MySQL must run with `--innodb-ft-min-token-size=1` because Vietnamese syllables are often 1–2 letters (Lê, Lý, Hồ); test-only Maven module `db` applies the migrations with Testcontainers (needs Docker); web DAOs renamed to the new `users` columns.
 - **Result:** PR for #15.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #13`
+- **Request:** continue the backlog autonomously; crawler is script-first.
+- **Decisions:** fixed data model (`model.py`) and locked acceptance tests (DP-01…DP-10, real CSV quirks: `c.240–137 TCN`, `thế kỷ III TCN`, two-span reigns, 18 Hùng kings on one URL) written by Claude, implementation by agy; Claude follow-ups: all crawler settings in `config.json` (`crawler.*`), retries with `Retry-After`, API error objects raise instead of looking like missing pages. Wikidata returns 429 without contact info in the User-Agent → asked the owner before the live crawl (#14).
+- **Result:** PR for #13.

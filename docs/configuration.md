@@ -26,6 +26,14 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.db.pool.maxSize` | int | web | HikariCP maximum pool size |
 | `web.chatService.host` | string | web | chat backend host (legacy executor until #26) |
 | `web.chatService.port` | int | web | chat backend port |
+| `crawler.userAgent` | string | crawler | User-Agent sent to Wikimedia APIs (their policy asks for contact info) |
+| `crawler.cacheDir` | path | crawler | on-disk HTTP cache (relative to the directory of `config.json`) |
+| `crawler.requestIntervalSeconds` | float | crawler | minimum gap between HTTP requests (0.2 = at most 5 req/s) |
+| `crawler.timeoutSeconds` | float | crawler | HTTP timeout |
+| `crawler.maxRetries` | int | crawler | retries on 429/5xx and `maxlag`/`ratelimited` API errors (honours `Retry-After`) |
+| `crawler.rulersCsv`, `crawler.figuresCsv` | path | crawler | source CSVs |
+| `crawler.overridesFile` | path | crawler | manual corrections keyed by `source_key` (DP-10) |
+| `crawler.outDir` | path | crawler | where `figures.json` and `crawl-report.md` are written |
 
 ## Secrets (`.env`)
 

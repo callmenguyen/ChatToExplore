@@ -1,0 +1,27 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "999": {
+        "pageid": 999,
+        "ns": 6,
+        "title": "File:Tran Thai Tong.jpg",
+        "imageinfo": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Tran_Thai_Tong.jpg",
+            "thumburl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Tran_Thai_Tong.jpg/320px-Tran_Thai_Tong.jpg",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Tran_Thai_Tong.jpg",
+            "extmetadata": {
+              "Artist": {
+                "value": "<a href=\"https://commons.wikimedia.org/wiki/User:Author\">Họa sĩ &amp; Khác</a>"
+              },
+              "LicenseShortName": {
+                "value": "<span>CC BY-SA 4.0</span>"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -13,5 +13,16 @@
       "host": "localhost",
       "port": 8888
     }
+  },
+  "crawler": {
+    "userAgent": "ChatToExplore-crawler/0.1 (educational project)",
+    "cacheDir": "tools/crawler/.cache",
+    "requestIntervalSeconds": 0.2,
+    "timeoutSeconds": 20,
+    "maxRetries": 5,
+    "rulersCsv": "data/sources/nguyen_thu.csv",
+    "figuresCsv": "data/sources/danh_nhan.csv",
+    "overridesFile": "data/overrides.json",
+    "outDir": "data"
   }
 }

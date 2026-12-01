@@ -1,0 +1,12 @@
+{
+  "entities": {
+    "Q36954": {
+      "id": "Q36954",
+      "type": "item",
+      "labels": {
+        "vi": { "language": "vi", "value": "Thái Bình" }
+      }
+    }
+  },
+  "success": 1
+}

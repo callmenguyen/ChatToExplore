@@ -11,6 +11,7 @@ Fixed by ADRs in `docs/decisions/` (summary in `CLAUDE.md`). agy must not change
 | # | Task | Issue | Implementer | Verified by | Status |
 |---|------|-------|-------------|-------------|--------|
 | 00 | Restructure repo (git moves, cross-module) | #10 | claude (not delegable: cross-module + git) | claude | passed (PR #28) |
+| 01 | Dataset crawler package | #13 | agy | claude | passed (Claude follow-ups: config, retries) |
 | 02 | CTE1 protocol libraries (Java + Python) | #12 | agy | claude | passed |
 | 03 | Config loader libraries (Java + Python) | #11 | agy | claude | passed |
 
