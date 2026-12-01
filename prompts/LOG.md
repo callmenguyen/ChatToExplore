@@ -96,3 +96,9 @@ Mẫu một mục:
 - **Decisions (plan approved in Plan mode):** `services/secret-registry-service` (Go) + `libs/protocol-go` (canonical MessagePack written by hand, pinned by the shared vectors); new frames `REGISTRY_GET 0x40` / `REGISTRY_VALUE 0x41`, new error `forbidden`; AES-256-GCM file + master key in a separate volume, both created by `secret-registry-init`; server mounts them read-only; `secret-registry-admin` (profile admin, no network) behind `scripts/registry.sh`; per-key `readers` checked against the peer IP; `secret-env` wraps every entrypoint (mysql/redis/flyway images rebuilt with it); generated passwords cannot be `set`; `scripts/setup-env.sh` removed; config libs now say "set it in secret-registry-service". ADR 0018.
 - **Verified:** Go `vet` + `test -race` (protocol-go, service, CLI, secret-env), `mvn -B verify`, all pytest packages, `node --test`; `scripts/tests/secret-registry.test.sh` on a throwaway stack with no `.env`: 14/14 checks (stack healthy on generated passwords, values never shown, file encrypted, idempotent init, read-only mounts, `forbidden` for web → root password, clear "not set" line, owner `set` applies without registry restart, restart survives).
 - **Result:** PR for #47.
+
+## 2026-12-02 · "tiếp tục làm đến khi xong #27" → `/kessie-skills:proj build #23`
+- **Request:** work through the backlog up to #27 (standing approval to merge on green CI).
+- **Decisions:** Maven verify (Testcontainers), pytest per package, `node --test` and Go were already in CI; added a `docker` job (`docker compose config` + `docker compose build`, buildx, no push, no containers started — not an e2e run). Status-check job names listed in `docs/WORKFLOW.md` for when `main` gets protected.
+- **Verified:** `docker compose build` locally (exit 0); CI run on the PR.
+- **Result:** PR for #23.

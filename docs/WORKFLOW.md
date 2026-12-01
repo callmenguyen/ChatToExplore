@@ -17,6 +17,9 @@
   per Python package; `node --test` for JS modules; Docker image builds. Steps are added as services land.
 - No secrets in CI; config uses dummy values. Dependency audit is advisory.
 - Browser end-to-end tests are **not** in CI unless the owner approves (GitHub Actions minutes).
+- Job names (the status-check contexts to require if `main` is ever protected): `Java build and tests`,
+  `Python workspace`, `Go modules (unit tests only)`, `JS unit tests`, `Docker image builds (no push)`.
+- The Docker job only builds images (`docker compose build`); nothing is started or pushed.
 
 ## Release
 1. Version PR: bump the version in the root `pom.xml`, rename `[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`, update compare links.
