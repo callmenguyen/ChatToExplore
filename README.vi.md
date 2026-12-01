@@ -18,8 +18,10 @@ tóm tắt những điểm chính.
 - **Mọi vua, chúa (nguyên thủ) đều có mặt, bất kể công hay tội.** Danh sách nguyên thủ
   (`data/sources/nguyen_thu.csv`) được giữ đầy đủ có chủ đích: các vua Hùng trong truyền thuyết, người tiếm ngôi, người
   trị vì ngắn ngày đứng cạnh các hoàng đế lừng danh. Có mặt trong danh sách là do từng giữ ngôi, không phải một sự đánh giá.
-- **Thẻ nguyên thủ và thẻ danh nhân khác nhau, không chỉ ở màu sắc.** Thẻ nguyên thủ có dải đỏ sơn mài, nhãn
-  "Nguyên thủ · <tước hiệu>" và năm trị vì, đặt tại năm lên ngôi. Thẻ danh nhân đặt tại năm sinh.
+- **Thẻ nguyên thủ và thẻ danh nhân khác nhau, không chỉ ở màu sắc.** Cả hai chỉ có ảnh tròn và tên; thẻ nguyên
+  thủ to hơn, viền vàng đồng, ảnh có vòng đỏ sơn mài, đặt tại năm lên ngôi và có một timeline phụ kéo tới năm hết
+  trị vì. Thẻ danh nhân đặt tại năm sinh; ai sinh trong một triều thì được đính vào timeline phụ của triều đó.
+  Khoảng cách giữa các thẻ tỉ lệ với số năm giữa chúng.
 - **Năm ước tính chỉ dùng để xếp chỗ.** Khi chỉ biết năm mất hoặc thế kỷ, crawler ước tính năm sinh để đặt thẻ lên
   dòng thời gian. Ứng dụng không bao giờ hiển thị số đó như sự thật; khung chi tiết ghi rõ đó là ước tính. Người không
   có năm đủ tin cậy nằm trong danh sách "Chưa rõ thời điểm".

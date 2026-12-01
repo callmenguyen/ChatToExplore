@@ -33,9 +33,10 @@ scrolls the page to the person it is talking about. The UI is in Vietnamese.
 - **Every king and lord (*nguyên thủ*) is included, regardless of historical merit.** The rulers list
   (`data/sources/nguyen_thu.csv`) is complete by design: legendary Hùng kings, usurpers and short reigns sit next
   to celebrated emperors. Inclusion is a fact about the office, not a judgement.
-- **Ruler cards and figure cards look different, and not only by color.** A ruler card has a lacquer-red band, a
-  "Nguyên thủ · <title>" label and its reign years, and sits at the year the reign began. A figure card sits at the
-  person's birth year.
+- **Ruler cards and figure cards look different, and not only by color.** Both show a round portrait and the name;
+  a ruler card is larger, gold-edged and ringed in lacquer red, sits at the year the reign began, and has a reign
+  line running to the year it ended. A figure card sits at the person's birth year and, when born during a reign,
+  is pinned to that reign's line. Spacing between cards is proportional to the years between them.
 - **Estimated years are for placement only.** When only a death year or a century is known, the crawler estimates a
   birth year so the card can be placed. The app never shows that estimate as a fact; the detail pane labels it as an
   estimate. People with no usable date go to the "Chưa rõ thời điểm" list instead of the timeline.

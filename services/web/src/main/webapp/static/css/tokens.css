@@ -66,15 +66,17 @@
   --sidebar-width: 288px;
   --timeline-max: 760px;
   --year-column: 104px;
-  --portrait-ruler: 84px;   /* round portrait on a ruler card, about the card's height */
-  --portrait-figure: 36px;  /* figure cards are about half a ruler card */
-  --portrait-unknown: 32px;
+  --card-ruler-height: 60px;   /* ruler card: portrait + name */
+  --card-figure-height: 44px;  /* figure card: smaller, same content */
+  --card-min-gap: 8px;         /* cards never touch, even in the same year */
+  --years-per-gap-unit: 50;    /* gap = ½ ruler card × years / 50 (TL-17) */
+  --unknown-indent: 28px;
+  --reign-lanes: 6;            /* most reigns at once in the dataset (Lê, Mạc, Trịnh, Nguyễn lords) */
+  --reign-lane-width: 10px;
+  --reign-gutter: calc(var(--reign-lanes) * var(--reign-lane-width) + var(--space-sm)); /* lanes between axis and cards */      /* child cards under "Chưa rõ thời điểm" */
   --ruler-band: 4px;
   --axis-dot: 11px;
   --axis-width: 3px;
-  --gap-after-ruler: 72px;   /* half a ruler card (~144 px): cards stand apart */
-  --gap-after-figure: 24px;  /* half a figure card (~46 px) */
-  --reign-indent: 44px;     /* figures inside a reign sit this far right of the ruler card */
   --figure-pop-width: 320px;
   --reading-chip-max: 360px;
   --shadow-card: 0 6px 18px rgba(24, 23, 21, 0.12);
