@@ -14,6 +14,7 @@ Fixed by ADRs in `docs/decisions/` (summary in `CLAUDE.md`). agy must not change
 | 01 | Dataset crawler package | #13 | agy | claude | passed (Claude follow-ups: config, retries) |
 | 02 | CTE1 protocol libraries (Java + Python) | #12 | agy | claude | passed |
 | 03 | Config loader libraries (Java + Python) | #11 | agy | claude | passed |
+| 04 | embedding-service (bge-m3 over CTE1) | #16 | agy | claude | passed |
 
 ## Report template (for agy)
 ### What I did

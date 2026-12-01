@@ -18,6 +18,8 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 
 - Dataset crawler `tools/crawler` (`uv run --package crawler crawl`): builds `data/figures.json` + `data/crawl-report.md` from the two source CSVs with Wikipedia, Wikidata and Commons; deterministic output, on-disk HTTP cache, rate limit and `Retry-After` retries, overrides file, validation that writes nothing on failure ([#13](https://github.com/callmenguyen/ChatToExplore/issues/13)).
 
+- `embedding-service`: BAAI/bge-m3 sentence embeddings (normalized 1024-d float32) over CTE1 `EMBED_REQ`/`EMBED_RES`; checks the model dimension against config before listening; CPU-only PyTorch on Linux ([#16](https://github.com/callmenguyen/ChatToExplore/issues/16)).
+
 ### Changed
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).

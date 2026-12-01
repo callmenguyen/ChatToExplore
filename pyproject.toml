@@ -1,4 +1,4 @@
 # uv workspace for all Python packages (ADR 0003). Virtual root: nothing is installed from here.
 [tool.uv.workspace]
-members = ["services/search-service", "libs/protocol-py", "libs/config-py", "tools/crawler"]
-# services/embedding-service (#16), services/seeder (#17) join here.
+members = ["services/search-service", "libs/protocol-py", "libs/config-py", "tools/crawler", "services/embedding-service"]
+# services/seeder (#17) joins here.
