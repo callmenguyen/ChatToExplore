@@ -40,6 +40,7 @@ public class StartupListener implements ServletContextListener {
             FiguresApi api = new FiguresApi(new FigureRepository(DatabaseManager.getInstance().dataSource()),
                     new RedisFigureCache(redis), apiSettings, Clock.systemUTC());
             event.getServletContext().setAttribute(FiguresServlet.API_ATTRIBUTE, api);
+            event.getServletContext().setAttribute("timelineChunkSize", config.getInt("timeline.chunkSize"));
             event.getServletContext().setSessionTimeout(authSettings.sessionTimeoutMinutes());
             event.getServletContext().setAttribute(AuthServlets.ACCOUNTS_ATTRIBUTE, new AccountService(
                     DatabaseManager.getInstance().dataSource(), new BCryptPasswordEncoder(authSettings.bcryptCost())));

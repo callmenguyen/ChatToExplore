@@ -53,4 +53,17 @@ jobs:
               echo "::endgroup::"
             fi
           done
+  js:
+    name: JS unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Pure ES modules (node --test, no browser)
+        run: node --test services/web/src/test/js/
   # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)
