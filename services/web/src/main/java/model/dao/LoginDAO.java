@@ -10,7 +10,7 @@ import config.DatabaseManager;
 public class LoginDAO {
     
     private static final String SELECT_USER_SQL = 
-        "SELECT username, password, fullName FROM users WHERE username = ?";
+        "SELECT username, password_hash, full_name FROM users WHERE username = ?";
     
     private final DatabaseManager dbManager;
     
@@ -35,8 +35,8 @@ public class LoginDAO {
                     if (rs.next()) {
                         return new User(
                             rs.getString("username"),
-                            rs.getString("password"),
-                            rs.getString("fullName")
+                            rs.getString("password_hash"),
+                            rs.getString("full_name")
                         );
                     }
                 }

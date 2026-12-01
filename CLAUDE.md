@@ -31,7 +31,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 ## Commands
 
 ```bash
-mvn -B verify                                       # all Java modules (root aggregator) — build + tests
+mvn -B verify                                       # all Java modules (root aggregator) — build + tests; db/ tests need Docker
 mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
 uv run --package <name> pytest                      # Python tests per package (run from the package dir)
