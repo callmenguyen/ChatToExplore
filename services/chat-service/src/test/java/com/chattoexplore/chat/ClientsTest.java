@@ -94,7 +94,7 @@ class ClientsTest {
         RegistryClient reg = registry();
         registryValues.put("LLM_BASE_URL", "http://127.0.0.1:" + llm.getAddress().getPort() + "/v1");
         registryValues.put("LLM_API_KEY", "sk-test");
-        return new OpenAiCompatibleLlm(reg, "owner-model", 0.2, 512, Duration.ofSeconds(1));
+        return new OpenAiCompatibleLlm(reg, "owner-model", 0.2, 512, "none", Duration.ofSeconds(1));
     }
 
     @Test
@@ -108,6 +108,7 @@ class ClientsTest {
         assertEquals("Xin chào", body.get().get("messages").get(1).get("content").asText());
         assertEquals("\nObservation:", body.get().get("stop").get(0).asText());
         assertEquals(512, body.get().get("max_tokens").asInt());
+        assertEquals("none", body.get().get("reasoning_effort").asText());
     }
 
     @Test
@@ -119,6 +120,15 @@ class ClientsTest {
         stop();
         e = assertThrows(LlmUnavailable.class, () -> llm(200, "{\"choices\":[]}", body, auth, 0).complete(List.of(new Message("user", "x"))));
         assertTrue(e.getMessage().contains("no choices"));
+        stop();
+        e = assertThrows(LlmUnavailable.class, () -> llm(404, "{\"error\":{\"message\":\"model \\\"m\\\" not found\"}}", body, auth, 0)
+                .complete(List.of(new Message("user", "x"))));
+        assertEquals("LLM returned HTTP 404: model \"m\" not found", e.getMessage());
+        stop();
+        e = assertThrows(LlmUnavailable.class, () -> llm(200,
+                "{\"choices\":[{\"message\":{\"content\":\"\",\"reasoning\":\"...\"},\"finish_reason\":\"length\"}]}", body, auth, 0)
+                .complete(List.of(new Message("user", "x"))));
+        assertEquals("LLM reply has empty content (finish_reason=length)", e.getMessage());
         stop();
         e = assertThrows(LlmUnavailable.class, () -> llm(200, "{}", body, auth, 1500).complete(List.of(new Message("user", "x"))));
         assertTrue(e.getMessage().contains("timed out"), e.getMessage());

@@ -18,6 +18,7 @@ export function createApi(base) {
       return getJson(`/api/figures?limit=${limit}${cursor}`);
     },
     unknown() { return getJson('/api/figures/unknown'); },
+    search(q) { return getJson(`/api/figures/search?q=${encodeURIComponent(q)}`); },
     figure(id) { return getJson(`/api/figures/${encodeURIComponent(id)}`); },
   };
 }

@@ -92,7 +92,7 @@ class FiguresApiTest {
         try (var j = jedis.getResource()) {
             j.flushAll();
         }
-        api = new FiguresApi(new FigureRepository(dataSource), new RedisFigureCache(jedis), new ApiSettings(3, 300, 60), clock);
+        api = new FiguresApi(new FigureRepository(dataSource), new RedisFigureCache(jedis), new ApiSettings(3, 300, 60, 3, 20), clock);
     }
 
     JsonNode ok(String path, Map<String, String> query) throws Exception {
@@ -192,6 +192,88 @@ class FiguresApiTest {
         }
     }
 
+    /** Extra rows for search only, so the chunk tests keep their fixed timeline. */
+    static void searchRows() throws Exception {
+        sql(
+                "INSERT INTO figures (id, source_key, kind, name, birth_name, other_names, year_precision, reign_start, reign_end, reign_text) VALUES (72, 'nguyen_thu:72', 'ruler', 'Lê Thái Tổ', 'Lê Lợi', 'Lê Lợi; Bình Định vương', 'exact', 1428, 1433, '1428–1433')",
+                "INSERT INTO figures (id, source_key, kind, name, year_precision, birth_year, birth_year_estimated) VALUES (50, 'danh_nhan:50', 'figure', 'Trần Hưng Đạo', 'exact', 1228, 1228)",
+                "INSERT INTO figures (id, source_key, kind, name, year_precision, birth_year_estimated) VALUES (51, 'danh_nhan:51', 'figure', 'Phạm 100% Trần_Thật', 'estimated', 1500)");
+    }
+
+    @Test
+    void searchMatchesNameAndAliasesAccentInsensitivelyWithNamePrefixFirst() throws Exception {
+        searchRows();
+        assertEquals(List.of(50L), ids(ok("/figures/search", Map.of("q", "hung dao")).get("items")), "đ = d, case and accents ignored");
+        assertEquals(List.of(72L), ids(ok("/figures/search", Map.of("q", "le loi")).get("items")), "birth name / other names");
+        assertEquals(List.of(72L), ids(ok("/figures/search", Map.of("q", "  BÌNH   định ")).get("items")), "spaces collapsed");
+        // "Trần Thái Tông" and "Trần Hưng Đạo" start with "trần"; "Phạm 100% Trần_Thật" only contains it
+        assertEquals(List.of(20L, 50L, 51L), ids(ok("/figures/search", Map.of("q", "trần")).get("items")));
+        JsonNode hit = ok("/figures/search", Map.of("q", "Thái Tông")).get("items").get(0);
+        assertEquals("Trần Thái Tông", hit.get("name").asText());
+        assertEquals(1225, hit.get("anchorYear").asInt());
+        assertTrue(ok("/figures/search", Map.of("q", "âu cơ")).get("items").get(0).get("anchorYear").isNull(), "unknown-time figures are found too");
+        // LIKE wildcards in the query are literal
+        assertEquals(List.of(51L), ids(ok("/figures/search", Map.of("q", "100%")).get("items")));
+        assertEquals(List.of(51L), ids(ok("/figures/search", Map.of("q", "trần_t")).get("items")));
+        assertEquals(List.of(51L), ids(ok("/figures/search", Map.of("q", "%")).get("items")), "not every row");
+        assertEquals(List.of(51L), ids(ok("/figures/search", Map.of("q", "_")).get("items")), "not every row");
+        // composed and decomposed Vietnamese input give the same result (macOS can send NFD)
+        assertEquals(List.of(50L), ids(ok("/figures/search", Map.of("q", java.text.Normalizer.normalize("Hưng Đạo", java.text.Normalizer.Form.NFD))).get("items")));
+    }
+
+    @Test
+    void servletPassesTheSearchQueryThrough() throws Exception {
+        searchRows();
+        FiguresServlet servlet = new FiguresServlet();
+        javax.servlet.ServletContext context = proxy(javax.servlet.ServletContext.class,
+                (m, args) -> "getAttribute".equals(m) && FiguresServlet.API_ATTRIBUTE.equals(args[0]) ? api : null);
+        servlet.init(proxy(javax.servlet.ServletConfig.class, (m, args) -> "getServletContext".equals(m) ? context : null));
+        Map<String, String> params = Map.of("q", "hung dao", "ignored", "x");
+        javax.servlet.http.HttpServletRequest req = proxy(javax.servlet.http.HttpServletRequest.class, (m, args) -> switch (m) {
+            case "getPathInfo" -> "/figures/search";
+            case "getParameter" -> params.get((String) args[0]);
+            default -> null;
+        });
+        java.io.StringWriter out = new java.io.StringWriter();
+        java.io.PrintWriter writer = new java.io.PrintWriter(out);
+        Map<String, Object> calls = new java.util.HashMap<>();
+        javax.servlet.http.HttpServletResponse resp = proxy(javax.servlet.http.HttpServletResponse.class, (m, args) -> {
+            if ("getWriter".equals(m)) return writer;
+            if (args != null && args.length > 0) calls.put(m, args[0]);
+            return null;
+        });
+        servlet.doGet(req, resp);
+        writer.flush();
+        assertEquals(200, calls.get("setStatus"), out.toString());
+        assertEquals(List.of(50L), ids(JSON.readTree(out.toString()).get("items")));
+    }
+
+    interface Answer {
+        Object answer(String method, Object[] args);
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T> T proxy(Class<T> type, Answer answer) {
+        return (T) java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
+                (p, m, args) -> answer.answer(m.getName(), args));
+    }
+
+    @Test
+    void searchReturnsAtMostTheConfiguredNumberOfResults() throws Exception {
+        searchRows();
+        assertEquals(3, ok("/figures/search", Map.of("q", "n")).get("items").size());
+    }
+
+    @Test
+    void searchRejectsAMissingBlankOrTooLongQuery() throws Exception {
+        for (Map<String, String> q : List.<Map<String, String>>of(Map.of(), Map.of("q", ""), Map.of("q", "   "), Map.of("q", "x".repeat(21)))) {
+            ApiResponse r = api.handle("/figures/search", q);
+            assertEquals(400, r.status(), q.toString());
+            assertEquals("bad_request", JSON.readTree(r.json()).get("error").asText());
+        }
+        assertEquals(200, api.handle("/figures/search", Map.of("q", "x".repeat(20))).status());
+    }
+
     @Test
     void pf09SecondReadIsServedFromRedis() throws Exception {
         JsonNode first = ok("/figures", Map.of("limit", "2"));
@@ -233,7 +315,7 @@ class FiguresApiTest {
         Logger logger = Logger.getLogger(RedisFigureCache.class.getName());
         logger.addHandler(h);
         try (JedisPool dead = new JedisPool(new JedisPoolConfig(), "127.0.0.1", 1, 500)) {
-            FiguresApi noRedis = new FiguresApi(new FigureRepository(dataSource), new RedisFigureCache(dead), new ApiSettings(3, 300, 60), clock);
+            FiguresApi noRedis = new FiguresApi(new FigureRepository(dataSource), new RedisFigureCache(dead), new ApiSettings(3, 300, 60, 3, 20), clock);
             ApiResponse r = noRedis.handle("/figures", Map.of("limit", "2"));
             assertEquals(200, r.status());
             assertEquals(List.of(1L, 20L), ids(JSON.readTree(r.json()).get("items")));

@@ -28,7 +28,7 @@ public class FiguresServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Map<String, String> query = new HashMap<>();
-        for (String name : new String[] {"after", "limit"}) {
+        for (String name : new String[] {"after", "limit", "q"}) {
             String value = req.getParameter(name);
             if (value != null) query.put(name, value);
         }

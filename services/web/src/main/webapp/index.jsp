@@ -22,6 +22,24 @@
             Chưa rõ thời điểm
         </button>
         <p class="topnav__brand">ChatToExplore</p>
+        <div class="search">
+            <button type="button" class="btn search__toggle" id="search-toggle" aria-expanded="false"
+                    aria-controls="search-panel" aria-keyshortcuts="/">
+                <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" />
+                </svg>
+                <span class="search__label">Tìm kiếm</span>
+                <kbd class="search__key" aria-hidden="true">/</kbd>
+            </button>
+            <div class="search__panel" id="search-panel" hidden>
+                <label class="visually-hidden" for="search-input">Tìm vua, chúa hoặc danh nhân theo tên</label>
+                <input class="search__input" id="search-input" type="search" role="combobox" aria-expanded="false"
+                       aria-controls="search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false"
+                       maxlength="${applicationScope.searchMaxQueryChars}" placeholder="Tên vua, chúa, danh nhân">
+                <ul class="search__results" id="search-results" role="listbox" aria-label="Kết quả tìm kiếm" hidden></ul>
+                <p class="search__status" id="search-status" role="status" hidden></p>
+            </div>
+        </div>
         <span class="locked" title="Tính năng đang tạm khóa">
             <button type="button" class="btn" disabled aria-describedby="locked-note">Thêm danh nhân</button>
         </span>

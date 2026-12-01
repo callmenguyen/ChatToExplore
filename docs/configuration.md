@@ -65,6 +65,7 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `llm.model` | string | chat-service | model name sent to the OpenAI-compatible server (URL and key: registry) |
 | `llm.temperature` | float | chat-service | sampling temperature |
 | `llm.maxTokens` | int | chat-service | `max_tokens` per LLM call |
+| `llm.reasoningEffort` | string | chat-service | `reasoning_effort` sent with every call; `none` stops thinking models (qwen3.5 on Ollama) from spending `max_tokens` on hidden reasoning |
 | `llm.timeoutSeconds` | float | chat-service | timeout of one LLM call (connect + response) |
 | `secretRegistry.host` | string | secret-registry-service, secret-env | registry address (server: bind address, clients: where to connect; compose sets both) |
 | `secretRegistry.port` | int | secret-registry-service, secret-env | registry TCP port |
@@ -93,6 +94,8 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.redis.pool.maxSize` | int | web | Jedis pool size |
 | `timeline.chunkSize` | int | web (UI) | cards per infinite-scroll request |
 | `timeline.maxChunkSize` | int | web | largest `limit` accepted by `/api/figures` (above → 400) |
+| `timeline.searchMaxResults` | int | web | most results `/api/figures/search` returns |
+| `timeline.searchMaxQueryChars` | int | web (API + search box `maxlength`) | longest accepted search query (above → 400) |
 | `cache.ttlSeconds` | int | web | TTL of cached API responses in Redis |
 | `cache.versionTtlSeconds` | int | web | how long `dataset_version` is cached in-process |
 | `web.auth.bcryptCost` | int | web | BCrypt cost factor for password hashes |

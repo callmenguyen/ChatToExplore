@@ -27,6 +27,13 @@ public final class FigureRepository {
             + "AND (anchor_year > ? OR (anchor_year = ? AND (kind > ? OR (kind = ? AND id > ?)))) "
             + "ORDER BY anchor_year, kind, id LIMIT ?";
 
+    // name / birth_name / other_names are utf8mb4_0900_ai_ci: case- and accent-insensitive, đ = d.
+    // Names that start with the query first, then names that contain it, then alias-only matches; ties in timeline order.
+    private static final String SEARCH = "SELECT " + CARD_COLUMNS + " FROM figures "
+            + "WHERE name LIKE ? OR birth_name LIKE ? OR other_names LIKE ? "
+            + "ORDER BY CASE WHEN name LIKE ? THEN 0 WHEN name LIKE ? THEN 1 ELSE 2 END, "
+            + "anchor_year IS NULL, anchor_year, kind, id LIMIT ?";
+
     private final DataSource dataSource;
 
     public FigureRepository(DataSource dataSource) {
@@ -93,6 +100,24 @@ public final class FigureRepository {
                 ResultSet rs = ps.executeQuery()) {
             List<CardDto> items = new ArrayList<>();
             while (rs.next()) items.add(card(rs));
+            return items;
+        }
+    }
+
+    public List<CardDto> search(String query, int limit) throws SQLException {
+        String literal = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        String contains = "%" + literal + "%";
+        try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(SEARCH)) {
+            ps.setString(1, contains);
+            ps.setString(2, contains);
+            ps.setString(3, contains);
+            ps.setString(4, literal + "%");
+            ps.setString(5, contains);
+            ps.setInt(6, limit);
+            List<CardDto> items = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) items.add(card(rs));
+            }
             return items;
         }
     }

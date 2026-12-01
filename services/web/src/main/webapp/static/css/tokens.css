@@ -83,6 +83,11 @@
   --axis-width: 3px;
   --figure-pop-width: 320px;
   --reading-chip-max: 560px;
+  /* top-bar search (Timeline §3.4) */
+  --search-panel-width: 440px;
+  --search-results-max: 420px;
+  --search-thumb: 36px;
+  --search-icon: 18px;
   --shadow-card: 0 6px 18px rgba(24, 23, 21, 0.12);
   --motion-fast: 180ms;
   --motion-reveal: 520ms;

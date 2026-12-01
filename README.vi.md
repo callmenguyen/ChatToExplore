@@ -6,7 +6,7 @@
 
 **ChatToExplore** cho thấy các nhân vật lịch sử Việt Nam sống *vào lúc nào* so với nhau, và ai đang trị vì khi đó.
 Dòng thời gian gồm **147 nguyên thủ và 496 danh nhân**, lấy từ Wikipedia tiếng Việt, Wikidata và Wikimedia Commons,
-được nạp sẵn khi triển khai. Ai cũng có thể xem dòng thời gian và mở hồ sơ đầy đủ của từng người. Người đã đăng nhập
+được nạp sẵn khi triển khai. Ai cũng có thể xem dòng thời gian, tìm người theo tên (gõ không dấu cũng được) và mở hồ sơ đầy đủ của từng người. Người đã đăng nhập
 có thể hỏi chatbot. Chatbot trả lời từ dữ liệu của dự án trước, chỉ tìm trên Google khi thật sự cần, và cuộn trang tới
 người đang được nhắc đến.
 

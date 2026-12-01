@@ -12,7 +12,7 @@
 
 **ChatToExplore** shows *when* people in Vietnamese history lived relative to each other and who ruled at the time.
 The timeline holds **147 rulers and 496 historical figures**, crawled from Vietnamese Wikipedia, Wikidata and
-Wikimedia Commons and preloaded at deploy. Anyone can browse it and open a person's full record. A logged-in user
+Wikimedia Commons and preloaded at deploy. Anyone can browse it, search it by name (accents optional) and open a person's full record. A logged-in user
 can ask the chatbot, which answers from our dataset first, falls back to Google Search only when it must, and
 scrolls the page to the person it is talking about. The UI is in Vietnamese.
 

@@ -15,7 +15,7 @@ public record ChatSettings(
         String embeddingHost, int embeddingPort, Duration embeddingTimeout, String embeddingModel,
         String searchHost, int searchPort, Duration searchTimeout,
         String registryHost, int registryPort, Duration registryTimeout,
-        String llmModel, double llmTemperature, int llmMaxTokens, Duration llmTimeout) {
+        String llmModel, double llmTemperature, int llmMaxTokens, String llmReasoningEffort, Duration llmTimeout) {
 
     /** configDir: directory of config.json; relative paths (chat.promptsDir) are resolved against it. */
     public static ChatSettings from(Config c, Path configDir) {
@@ -33,7 +33,8 @@ public record ChatSettings(
                 c.getString("embedding.model"),
                 c.getString("chat.search.host"), positive(c, "search.port"), seconds(c, "chat.search.timeoutSeconds"),
                 c.getString("secretRegistry.host"), positive(c, "secretRegistry.port"), seconds(c, "secretRegistry.timeoutSeconds"),
-                c.getString("llm.model"), c.getDouble("llm.temperature"), positive(c, "llm.maxTokens"), seconds(c, "llm.timeoutSeconds"));
+                c.getString("llm.model"), c.getDouble("llm.temperature"), positive(c, "llm.maxTokens"),
+                c.getString("llm.reasoningEffort"), seconds(c, "llm.timeoutSeconds"));
     }
 
     private static int positive(Config c, String key) {
