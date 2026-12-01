@@ -1,12 +1,14 @@
 # ChatToExplore stack (Platform §2, §3.1). Usage: `docker compose up --build` — no .env needed.
-# Non-secret settings come from config.json (mounted read-only); the environment entries below only point
+# Non-secret settings come from config/config.json. The config/ directory is mounted read-only, not the file:
+# a single-file bind mount keeps pointing at the old inode after `git pull` or an editor's atomic save, and the
+# container then loses the file. The environment entries below only point
 # services at each other inside the Compose network. Every secret lives in secret-registry-service (ADR 0018):
 # secret-registry-init generates the passwords on first start, and each service fetches the secrets it may read
 # through `secret-env` before its process starts. A missing or refused secret stops that service with one
 # clear line in its log. Set LLM/Gemini values with scripts/registry.sh.
 
 x-config: &config
-  CONFIG_FILE: /app/config.json
+  CONFIG_FILE: /app/config/config.json
   SECRET_REGISTRY_HOST: secret-registry-service
 
 x-secret-env-build: &secret-env-build
@@ -28,7 +30,7 @@ services:
     environment:
       <<: *config
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - secret-registry-data:/data
       - secret-registry-key:/key
     network_mode: none
@@ -42,7 +44,7 @@ services:
       <<: *config
       SECRET_REGISTRY_HOST: 0.0.0.0
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - secret-registry-data:/data:ro    # the server can never change a secret
       - secret-registry-key:/key:ro
     read_only: true
@@ -62,7 +64,7 @@ services:
     environment:
       <<: *config
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - secret-registry-data:/data
       - secret-registry-key:/key
     network_mode: none
@@ -80,7 +82,7 @@ services:
       <<: *config
       MYSQL_DATABASE: chattoexplore
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - mysql-data:/var/lib/mysql
     depends_on: *needs-secrets
     healthcheck:
@@ -101,7 +103,7 @@ services:
     environment:
       <<: *config
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
     depends_on: *needs-secrets
     healthcheck:
       # liveness only: a server that answers NOAUTH is up
@@ -124,7 +126,7 @@ services:
       FLYWAY_URL: jdbc:mysql://mysql:3306/chattoexplore?allowPublicKeyRetrieval=true
       FLYWAY_USER: root
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - ./db/migrations:/flyway/sql:ro
     depends_on:
       mysql:
@@ -143,7 +145,7 @@ services:
       <<: *config
       EMBEDDING_HOST: 0.0.0.0
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - hf-cache:/home/app/.cache/huggingface   # bge-m3 (~2 GB) downloaded once
     healthcheck:
       test: ["CMD", "embedding-healthcheck"]
@@ -165,7 +167,7 @@ services:
       <<: *config
       SEARCH_HOST: 0.0.0.0
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
     depends_on: *needs-secrets   # GEMINI_API_KEY is read per request, so it may be set after start
     healthcheck:
       test: ["CMD", "search-healthcheck"]
@@ -186,7 +188,7 @@ services:
       CHAT_EMBEDDING_HOST: embedding-service
       CHAT_SEARCH_HOST: search-service
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - ./services/chat-service/prompts:/app/services/chat-service/prompts:ro   # chat.promptsDir, edit + restart
     depends_on:
       seeder:
@@ -219,7 +221,7 @@ services:
       SEEDER_DB_HOST: mysql
       SEEDER_EMBEDDING_HOST: embedding-service
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
       - ./data:/app/data:ro
     depends_on:
       migrate:
@@ -240,7 +242,7 @@ services:
       WEB_REDIS_HOST: redis
       WEB_CHAT_SERVICE_HOST: chat-service
     volumes:
-      - ./config.json:/app/config.json:ro
+      - ./config:/app/config:ro
     ports:
       - "8080:8080"
     depends_on:

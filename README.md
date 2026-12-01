@@ -205,7 +205,7 @@ not in CI because they are heavy (they build every image and download a 2 GB mod
 ```bash
 uv sync --frozen --all-packages                       # Python workspace
 mvn -B install -DskipTests                            # Java modules
-export CONFIG_FILE="$PWD/config.json"
+export CONFIG_FILE="$PWD/config/config.json"
 uv run --package embedding-service embedding-service  # needs nothing else
 uv run --package search-service search-service        # reads GEMINI_API_KEY from secret-registry-service
 DB_CHAT_RO_PASSWORD=… java -cp "services/chat-service/target/chat-service.jar:services/chat-service/target/lib/*" com.chattoexplore.chat.Main
@@ -227,6 +227,7 @@ services/embedding-service        bge-m3 embeddings (uv package)
 services/seeder                   dataset loader (uv package)
 services/secret-registry-service  secrets (Go module), also builds secret-env
 libs/protocol-{java,py,go}        CTE1 codecs; libs/protocol-test-vectors shared bytes
+config/config.json                every non-secret setting (Compose mounts the directory)
 libs/config-{java,py}             config.json + environment loaders
 tools/crawler                     dataset crawler
 data/                             source CSVs, figures.json, overrides.json, embeddings, crawl report

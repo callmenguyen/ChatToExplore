@@ -37,13 +37,13 @@
   },
   "crawler": {
     "userAgent": "ChatToExplore-crawler/0.1 (+https://github.com/callmenguyen/ChatToExplore)",
-    "cacheDir": "tools/crawler/.cache",
+    "cacheDir": "../tools/crawler/.cache",
     "requestIntervalSeconds": 0.2,
     "timeoutSeconds": 20,
     "maxRetries": 5,
-    "rulersCsv": "data/sources/nguyen_thu.csv",
-    "figuresCsv": "data/sources/danh_nhan.csv",
-    "overridesFile": "data/overrides.json",
+    "rulersCsv": "../data/sources/nguyen_thu.csv",
+    "figuresCsv": "../data/sources/danh_nhan.csv",
+    "overridesFile": "../data/overrides.json",
     "outDir": "data"
   },
   "protocol": {
@@ -77,7 +77,7 @@
     "rrfK": 60,
     "ragMinScore": 0.5,
     "figureDetailMaxChars": 3000,
-    "promptsDir": "services/chat-service/prompts",
+    "promptsDir": "../services/chat-service/prompts",
     "db": {
       "host": "127.0.0.1",
       "port": 3306,
@@ -104,8 +104,8 @@
     "timeoutSeconds": 120
   },
   "seeder": {
-    "figuresFile": "data/figures.json",
-    "embeddingsFile": "data/figure-embeddings.json",
+    "figuresFile": "../data/figures.json",
+    "embeddingsFile": "../data/figure-embeddings.json",
     "db": {
       "host": "localhost",
       "port": 3306,
