@@ -16,6 +16,8 @@
   - Restart Tomcat after deployment for the change to take effect.
 -->
 <Context>
+  <!-- Session cookie SameSite=Lax (Platform §4) -->
+  <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="lax" />
   <Resources>
     <PreResources className="org.apache.catalina.webresources.DirResourceSet"
                   base="${user.home}/FinalProject/images"
