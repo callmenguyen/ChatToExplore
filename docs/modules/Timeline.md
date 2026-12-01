@@ -12,12 +12,21 @@
 
 ## 2. Screens
 - **Center timeline**: a vertical axis with cards. A year label appears at the start of each new
-  anchor year.
-- **Figure card** (compact): image thumbnail (placeholder when missing), name, life years, short info
-  clamped to 2 lines.
-- **Ruler card** (compact, distinct color): image, name, title (e.g. "Vua", "Chúa"), `Trị vì: 1225 – 1258`,
-  `Sinh 1218 – mất 1277`, short info clamped to 2 lines; "Truyền thuyết" badge when legendary.
-- **Left sidebar**: name + period, sorted; clicking an entry opens the detail pane.
+  anchor year. The axis fills with the primary color up to the reading line (40% of the viewport); a
+  sticky chip shows the year and reign at that line. Cards reveal as they scroll in. With
+  `prefers-reduced-motion` there is no reveal or transition (owner request, #54). Cards stand apart: the gap below a card is about half its height.
+- **Ruler card** (distinct color and lacquer band): round portrait about as tall as the card, title (e.g. "Vua",
+  "Chúa"), name, `Trị vì: 1225 – 1258`, `Sinh 1218 – mất 1277`, short info clamped to 2 lines; "Truyền thuyết"
+  badge when legendary.
+- **Figure card** (minimal, about half a ruler card): round portrait and name only. Life years and short info
+  open on hover or keyboard focus, over the cards below (the layout does not move). Click/Enter opens the
+  detail pane.
+- **Reign group**: figures that follow a ruler card are indented and hang from a bronze rail under it, so it is
+  clear which ruler had last taken the throne when they were born. Figures before the first ruler are not grouped.
+- **No image**: no image area at all (no placeholder); the name takes the space.
+- **"Chưa rõ thời điểm"**: a toggle in the top bar shows/hides it on every screen size (desktop remembers the
+  choice). People are small cards joined in one stack, on the page background (no panel background). On
+  ≤ 768 px it opens as an overlay sheet.
 - **States:** loading (skeleton cards), end of list ("Hết danh sách"), load error (message + "Thử lại"
   button, already-shown cards stay), empty dataset ("Chưa có dữ liệu").
 - Cards are focusable and open the detail pane with Enter; images have `alt` = name.
@@ -84,7 +93,11 @@ reignStart, reignEnd, reignText, anchorYear, shortInfo, legendary`.
 | TL-12 | Chat sends `scroll_to` for a card not yet loaded | Chunks load until the card exists; page scrolls to it and highlights it |
 | TL-13 | Chat sends `scroll_to` for an unknown-list person | Sidebar scrolls to and highlights the entry |
 | TL-14 | Width 360 px | No horizontal overflow; sidebar opens as overlay |
-| TL-15 | Card has no image | Placeholder shown, layout unchanged |
+| TL-15 | Card has no image | No image area and no placeholder; the name takes the space |
+| TL-16 | Pointer over (or focus on) a figure card | Years and short info open over the cards below; layout below does not move; click opens the detail pane |
+| TL-17 | Figures after a ruler card | Smaller, indented, joined to that ruler by a rail |
+| TL-18 | Scrolling | Axis fills to the reading line; sticky chip shows year and reign; cards reveal on entry; no motion with `prefers-reduced-motion` |
+| TL-19 | "Chưa rõ thời điểm" toggle | Hides/shows the stack on desktop (choice kept on reload) and the overlay on phones |
 
 ## 8. Handover
 - Read servlets + DAO with unit tests (cursor parsing, ordering), integration test against MySQL

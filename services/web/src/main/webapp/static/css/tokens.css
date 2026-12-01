@@ -66,9 +66,21 @@
   --sidebar-width: 288px;
   --timeline-max: 760px;
   --year-column: 104px;
-  --thumb-size: 72px;
+  --portrait-ruler: 84px;   /* round portrait on a ruler card, about the card's height */
+  --portrait-figure: 36px;  /* figure cards are about half a ruler card */
+  --portrait-unknown: 32px;
   --ruler-band: 4px;
   --axis-dot: 11px;
+  --axis-width: 3px;
+  --gap-after-ruler: 72px;   /* half a ruler card (~144 px): cards stand apart */
+  --gap-after-figure: 24px;  /* half a figure card (~46 px) */
+  --reign-indent: 44px;     /* figures inside a reign sit this far right of the ruler card */
+  --figure-pop-width: 320px;
+  --reading-chip-max: 360px;
+  --shadow-card: 0 6px 18px rgba(24, 23, 21, 0.12);
+  --motion-fast: 180ms;
+  --motion-reveal: 520ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --detail-width: clamp(380px, 40vw, 720px); /* FigureDetail §2: ~40% of the screen on desktop */
   --detail-image-max: 420px;
   --prose-max: 72ch; /* DESIGN.md: detail pane line length */
