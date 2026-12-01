@@ -25,7 +25,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 ## Layout (ADR 0003)
 
 - `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `services/secret-registry-service` is a Go module (uses `libs/protocol-go` via `replace`); `libs/protocol-java`, `libs/protocol-py`, `libs/protocol-go` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors all must match; `libs/config-java`, `libs/config-py` — config loaders (`docs/configuration.md`).
-- `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
+- `config/config.json` — every non-secret setting (Compose mounts `config/`; relative paths in it start with `../`); `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
 
 ## Commands
@@ -41,11 +41,11 @@ docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
 uv run --package <name> pytest                      # Python tests per package (run from the package dir)
 uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 byte stream
-CONFIG_FILE=$PWD/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
-CONFIG_FILE=$PWD/config.json uv run --package embedding-service embedding-service      # bge-m3 over CTE1 (downloads ~2 GB model once)
-CONFIG_FILE=$PWD/config.json uv run --package search-service search-service    # Gemini web search over CTE1 (key from the registry)
-mvn -B -q -pl services/chat-service -am package -DskipTests && CONFIG_FILE=$PWD/config.json DB_CHAT_RO_PASSWORD=… java -cp "services/chat-service/target/chat-service.jar:services/chat-service/target/lib/*" com.chattoexplore.chat.Main  # chat agent over CTE1
-CONFIG_FILE=$PWD/config.json uv run --package seeder seed                              # load data/figures.json + embeddings
+CONFIG_FILE=$PWD/config/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
+CONFIG_FILE=$PWD/config/config.json uv run --package embedding-service embedding-service      # bge-m3 over CTE1 (downloads ~2 GB model once)
+CONFIG_FILE=$PWD/config/config.json uv run --package search-service search-service    # Gemini web search over CTE1 (key from the registry)
+mvn -B -q -pl services/chat-service -am package -DskipTests && CONFIG_FILE=$PWD/config/config.json DB_CHAT_RO_PASSWORD=… java -cp "services/chat-service/target/chat-service.jar:services/chat-service/target/lib/*" com.chattoexplore.chat.Main  # chat agent over CTE1
+CONFIG_FILE=$PWD/config/config.json uv run --package seeder seed                              # load data/figures.json + embeddings
 node --test 'services/web/src/test/js/*.test.mjs'  # JS pure modules (year format, feed/cache logic)
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
 ```
@@ -54,7 +54,7 @@ Update this block in the same PR that changes the layout or adds a command.
 ## Conventions
 
 - Java: packages `com.chattoexplore.<service>`; Python: `snake_case`, `uv` per package. Match surrounding style.
-- **No default values in code**, not even ports or log levels. Non-secret config in `config.json`, secrets in `secret-registry-service` (`secretRegistry.keys`); env overrides file. Missing key → one colored line naming key + file, exit 1, no stack trace — [0013](docs/decisions/0013-configuration.md).
+- **No default values in code**, not even ports or log levels. Non-secret config in `config/config.json` (Compose mounts the `config/` directory, never the single file), secrets in `secret-registry-service` (`secretRegistry.keys`); env overrides file. Missing key → one colored line naming key + file, exit 1, no stack trace — [0013](docs/decisions/0013-configuration.md).
 - Never swallow exceptions to return placeholder data. Never log passwords, API keys, full prompts at INFO.
 - UI follows `DESIGN.md`; tokens live in `services/web/src/main/webapp/static/css/tokens.css`; no hardcoded colors or sizes elsewhere.
 - Every Markdown render goes through DOMPurify.

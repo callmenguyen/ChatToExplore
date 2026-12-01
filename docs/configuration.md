@@ -5,7 +5,10 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 
 ## Rules
 
-- `config.json` (committed, repo root) holds **all** non-secret settings, one section per service.
+- `config/config.json` (committed) holds **all** non-secret settings, one section per service. It sits in its own
+  directory so Compose can mount the directory read-only: a single-file bind mount keeps the old inode after
+  `git pull` or an editor's atomic save, and the containers then lose the file. Relative paths in it are resolved
+  against `config/`, hence the `../` prefixes.
 - **Secrets live only in secret-registry-service** ([ADR 0018](decisions/0018-secret-registry-service.md)); there is
   no `.env`. In Docker each service gets its secrets from `secret-env` at start. For a run outside Docker, export
   the variable by hand for that shell.

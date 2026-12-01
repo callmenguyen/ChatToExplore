@@ -69,6 +69,7 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Chat scrolls to the person it answers about even when the model forgets to ask for it ([#63](https://github.com/callmenguyen/ChatToExplore/issues/63)).
 - After an answer from Google about someone not in the dataset, the chat asks whether to add them; "có" gets the fixed refusal (adding is locked). When the web search fails, the chat says so instead of answering from the model's memory ([#63](https://github.com/callmenguyen/ChatToExplore/issues/63)).
 - Web search uses `gemini-3.1-flash-lite` (`gemini-2.5-flash` is closed to new API users), and its failures log Google's own error text, e.g. the quota message ([#63](https://github.com/callmenguyen/ChatToExplore/issues/63)).
+- The stack no longer loses its configuration after `git pull` or an editor's atomic save: `config.json` moved to `config/config.json` and Compose mounts the `config/` directory instead of the single file ([#65](https://github.com/callmenguyen/ChatToExplore/issues/65)).
 
 ### Security
 - The database password hardcoded in `DatabaseManager.java` is removed from the code; it remains in git history and must be treated as leaked (rotate it) ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).

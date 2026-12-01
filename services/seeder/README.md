@@ -11,7 +11,7 @@ Loads `data/figures.json` (from `tools/crawler`) into MySQL and stores a bge-m3 
 Settings: `seeder.*`, `protocol.maxPayloadBytes` in `config.json`, secret `DB_APP_RW_PASSWORD` ([docs/configuration.md](../../docs/configuration.md)).
 
 ```bash
-export CONFIG_FILE="$PWD/config.json"        # from the repository root; export .env secrets first
+export CONFIG_FILE="$PWD/config/config.json"        # from the repository root; export .env secrets first
 uv run --package seeder seed
 cd services/seeder && uv run pytest -q        # needs Docker (MySQL 8.4 via Testcontainers)
 ```

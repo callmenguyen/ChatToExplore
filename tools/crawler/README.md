@@ -8,7 +8,7 @@ Settings (paths, User-Agent, rate limit, retries, cache) live in `config.json` â
 ([docs/configuration.md](../../docs/configuration.md)); the crawler finds the file through `CONFIG_FILE`.
 
 ```bash
-export CONFIG_FILE="$PWD/config.json"           # from the repository root
+export CONFIG_FILE="$PWD/config/config.json"           # from the repository root
 uv run --package crawler crawl --help
 uv run --package crawler crawl --only nguyen_thu:4,danh_nhan:4   # crawl and print those rows; writes nothing
 uv run --package crawler crawl --dry-run                         # full run, print the summary; writes nothing
