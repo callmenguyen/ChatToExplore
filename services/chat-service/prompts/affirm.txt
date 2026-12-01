@@ -1,0 +1,5 @@
+# One regular expression per line (case-insensitive). After an answer that ends with add-offer.txt, a reply
+# matching any of them accepts the offer and gets the fixed refusal from refusal.txt without calling the LLM.
+^\s*(có|co)\b(?!\s+(lẽ|le|thể|the|khi|phải|phai|gì|gi|ai)\b)
+^\s*(ok|okay|oke|ừ|ừm|ờ|đồng ý|dong y|được|duoc|muốn|muon|yes|vâng|vang|dạ)\b
+^\s*(hãy\s+)?(bổ sung|thêm)(\s+(đi|vào|nhé))?\s*[.!]*\s*$

@@ -6,7 +6,8 @@
 - A logged-in user asks questions about Vietnamese historical figures and gets answers in Vietnamese,
   grounded in our dataset when the person is in it.
 - When the person is not in our dataset, or the user says our information is wrong, the agent uses
-  Google Search and says the answer comes from the web.
+  Google Search and says the answer comes from the web. After a web answer about something our dataset
+  lacks, it asks whether the user wants it added; a "yes" gets the fixed refusal (adding is locked).
 - When the user asks about a specific person in our dataset, the page scrolls to that card.
 - Requests to add, edit or delete figures are refused with a fixed message.
 - The user sees progress (thinking / searching) and gets a clear error instead of a fake answer when
@@ -55,6 +56,14 @@ There is **no** tool that writes data.
 - `web_search` is allowed only when the best `search_figures` score is below `chat.ragMinScore`, or the
   user's message disputes our data; answers using it must cite the web sources.
 - `scroll_to` is called only for ids returned by `search_figures`/`get_figure` in the same request.
+- If the model gives its final answer without calling `scroll_to`, the agent scrolls itself to the figure the
+  answer names: among ids from `search_figures` with score ≥ `chat.ragMinScore` or read with `get_figure`, the
+  highest-scoring one whose name appears in the answer (case-insensitive). No name in the answer → no scroll.
+- After a successful `web_search`, unless the message disputes our data, the agent appends the offer in
+  `prompts/add-offer.txt` to the answer. When the previous assistant turn ends with that offer and the reply
+  matches `prompts/affirm.txt` ("có", "ok", "đồng ý", …), the reply gets the fixed refusal without an LLM call.
+- `web_search` failure: the observation tells the model to say the web could not be searched and not to
+  answer from its own memory.
 - Add/edit/delete intent → final answer exactly: "Hiện tại bạn chưa có quyền thêm hoặc sửa thông tin
   danh nhân." (text kept in a prompt file).
 - Unparseable LLM output: one corrective retry per step; still unparseable → `error` event.
@@ -93,6 +102,9 @@ There is **no** tool that writes data.
 | CH-15 | User B requests history | Only B's messages; never A's |
 | CH-16 | Answer Markdown contains `<img onerror=…>` | Rendered inert |
 | CH-17 | Prompt files changed, service restarted | New prompt used without code change |
+| CH-18 | In-dataset person, model forgets `scroll_to` | The agent scrolls to the card the answer names |
+| CH-19 | Person not in dataset, web search succeeds | Answer from the web ends with "Thông tin này chưa có trong dữ liệu của ChatToExplore. Bạn có muốn bổ sung vào dòng thời gian không?"; reply "Có" → fixed refusal; reply "Không" → normal answer |
+| CH-20 | Web search fails (quota, retired model) | Answer says the web could not be searched; no answer from the model's memory; search-service log carries Google's error text |
 
 ## 8. Handover
 - Unit tests: ReAct parser (valid, malformed, final answer), tool dispatcher, refusal routing, step limit,

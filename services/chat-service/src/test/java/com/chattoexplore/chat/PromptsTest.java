@@ -24,6 +24,13 @@ class PromptsTest {
         assertTrue(p.disputes("Thông tin về Lê Lợi bị sai"));
         assertFalse(p.disputes("Lê Lợi là ai?"));
         assertTrue(p.formatCorrection("thiếu X").startsWith("Câu trả lời trước không đúng định dạng (thiếu X)."));
+        assertEquals("Thông tin này chưa có trong dữ liệu của ChatToExplore. Bạn có muốn bổ sung vào dòng thời gian không?", p.addOffer());
+        for (String yes : new String[] {"Có", "có, bổ sung đi", "co", "OK", "ừ", "Đồng ý", "dong y", "muốn", "Vâng", "được"}) {
+            assertTrue(p.isYes(yes), yes);
+        }
+        for (String no : new String[] {"Không", "không cần", "có lẽ không", "có thể cho tôi biết thêm không?", "Ông ấy mất năm nào?", "cô ấy là ai?"}) {
+            assertFalse(p.isYes(no), no);
+        }
     }
 
     @Test

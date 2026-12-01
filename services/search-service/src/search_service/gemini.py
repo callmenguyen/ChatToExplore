@@ -42,6 +42,9 @@ def _default_client(api_key: str, timeout_ms: int) -> Any:
     return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=timeout_ms))
 
 
+MAX_ERROR_CHARS = 200
+
+
 class GeminiSearcher:
     """A new client per call, so a key changed in the registry is used on the next request."""
 
@@ -61,8 +64,11 @@ class GeminiSearcher:
             )
             client = self._client_factory(api_key, self._timeout_ms)
             response = client.models.generate_content(model=self._model, contents=[query], config=config)
-        except Exception as exc:  # the SDK's messages may echo request details; report the type only
+        except Exception as exc:  # str(exc) may echo request details; report the type, status and Google's own message
             status = getattr(exc, "code", None)
             detail = f"{type(exc).__name__} {status}" if isinstance(status, int) else type(exc).__name__
+            message = getattr(exc, "message", None)  # APIError: the error text from the response body (e.g. model retired)
+            if isinstance(message, str) and message.strip():
+                detail += ": " + message.strip()[:MAX_ERROR_CHARS]
             raise SearchFailed(f"web search failed: {detail}") from exc
         return extract(response)

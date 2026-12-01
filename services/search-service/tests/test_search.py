@@ -129,6 +129,23 @@ def test_searcher_uses_the_key_of_each_call_and_wraps_api_errors():
     with pytest.raises(SearchFailed, match="^web search failed: ApiError 400$"):
         GeminiSearcher(model="m", timeout_seconds=1, client_factory=failing).search("AIza-x", "q")
 
+    class ClientError(Exception):  # google.genai.errors.APIError: .message is Google's own text from the response body
+        code = 404
+
+        def __init__(self, request_echo, message):
+            super().__init__(request_echo)
+            self.message = message
+
+    def retired(key, timeout_ms):
+        def gen(**kw):
+            raise ClientError("POST ...?key=AIza-x", "This model models/m is no longer available to new users. " + "x" * 300)
+        return SimpleNamespace(models=SimpleNamespace(generate_content=gen))
+
+    with pytest.raises(SearchFailed) as e:
+        GeminiSearcher(model="m", timeout_seconds=1, client_factory=retired).search("AIza-x", "q")
+    assert str(e.value).startswith("web search failed: ClientError 404: This model models/m is no longer available")
+    assert "AIza" not in str(e.value) and len(str(e.value)) < 260
+
 
 # ---- handler over a real CTE1 server ------------------------------------------------------------
 
