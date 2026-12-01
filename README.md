@@ -75,8 +75,8 @@ open http://localhost:8080/
 
 ```mermaid
 flowchart LR
-    B[Browser<br/>JSP shell + ES modules] -- "HTTP: pages, /api/figures" --> W
-    B -- "WebSocket /ws/chat" --> W
+    B[Browser<br/>JSP shell + ES modules] -->|"HTTP: pages, /api/figures"| W
+    B -->|"WebSocket /ws/chat"| W
     subgraph compose[Docker Compose network]
         W[web<br/>Java 21 · Tomcat 9]
         C[chat-service<br/>Java 21 · ReAct agent]
@@ -86,18 +86,18 @@ flowchart LR
         M[(MySQL 8.4)]
         K[secret-registry-service<br/>Go · encrypted secrets]
         SD[seeder<br/>Python, runs once]
-        W -- "CTE1 CHAT_SUBMIT" --> C
-        C -- "CTE1 SEARCH_REQ" --> S
-        C -- "CTE1 EMBED_REQ" --> E
-        SD -- "CTE1 EMBED_REQ" --> E
-        W -- app_rw --> M
-        C -- "chat_ro (SELECT only)" --> M
-        SD -- app_rw --> M
+        W -->|"CTE1 CHAT_SUBMIT"| C
+        C -->|"CTE1 SEARCH_REQ"| S
+        C -->|"CTE1 EMBED_REQ"| E
+        SD -->|"CTE1 EMBED_REQ"| E
+        W -->|app_rw| M
+        C -->|"chat_ro (SELECT only)"| M
+        SD -->|app_rw| M
         W --> R
-        K -. "CTE1 REGISTRY_GET" .-> W & C & S & SD
+        K -.->|"CTE1 REGISTRY_GET"| W & C & S & SD
     end
-    C -- "HTTPS /chat/completions" --> L[Owner's LLM server]
-    S -- HTTPS --> G[Gemini API]
+    C -->|"HTTPS /chat/completions"| L["Owner's LLM server"]
+    S -->|HTTPS| G[Gemini API]
 ```
 
 | Service | Stack | Role |
