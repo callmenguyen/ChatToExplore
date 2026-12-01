@@ -86,4 +86,17 @@ jobs:
           node-version: '22'
       - name: Pure ES modules (node --test, no browser)
         run: node --test 'services/web/src/test/js/*.test.mjs'
+  docker:
+    name: Docker image builds (no push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Compose file is valid without .env
+        run: docker compose config --quiet
+      - name: Build every service image (compose resolves the secret-registry build context)
+        run: docker compose --progress plain build
   # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)
