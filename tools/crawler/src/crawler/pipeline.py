@@ -5,10 +5,11 @@ import csv
 import dataclasses
 import datetime
 import json
+import re
 from pathlib import Path
 
 from crawler.dates import estimate, merge_life, parse_life, parse_reign
-from crawler.model import LifeDates, Record, RunResult, ValidationError, WikiClient
+from crawler.model import LifeDates, Record, RunResult, ValidationError, WikiClient, YearValue
 
 _MIN_YEAR = -3000
 _SHORT_INFO_LIMIT = 200
@@ -36,6 +37,41 @@ def _truncate_sentence(text: str | None, limit: int = _SHORT_INFO_LIMIT) -> str 
     return head
 
 
+_HAN_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002ffff]|chữ Hán|chữ Nôm")
+
+
+def _strip_han_parentheticals(text: str) -> str:
+    """Remove top-level (...) groups that contain Han characters or a 'chữ Hán/Nôm' note; keep others."""
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        if text[i] == "(":
+            depth, j = 0, i
+            while j < len(text):
+                depth += {"(": 1, ")": -1}.get(text[j], 0)
+                if depth == 0:
+                    break
+                j += 1
+            if depth == 0 and _HAN_RE.search(text[i : j + 1]):
+                i = j + 1
+                continue
+            if depth != 0:
+                out.append(text[i:])
+                break
+        out.append(text[i])
+        i += 1
+    cleaned = re.sub(r"\s+", " ", "".join(out))
+    return re.sub(r"\s+([,.;:])", r"\1", cleaned).strip()
+
+
+def ruler_short_info(summary: str | None) -> str | None:
+    """Short info for a ruler card: the Wikipedia lead without Han-script notes, cut at a sentence (<= 200 chars)."""
+    s = _clean(summary)
+    if s is None:
+        return None
+    return _truncate_sentence(_strip_han_parentheticals(s), _SHORT_INFO_LIMIT)
+
+
 def _stt_sort_key(source_key: str) -> tuple[int, int | str]:
     kind_prefix, _, stt = source_key.partition(":")
     kind_order = 0 if kind_prefix == "nguyen_thu" else 1
@@ -54,6 +90,26 @@ def _load_overrides(path: Path | None) -> dict[str, dict]:
     if not isinstance(data, dict):
         raise ValidationError(f"Overrides file must be a JSON object: {path}")
     return data
+
+
+def _plausible_wikidata(
+    birth: YearValue | None, death: YearValue | None, year_limit: int
+) -> tuple[YearValue | None, YearValue | None, list[str]]:
+    """Drop Wikidata years that cannot be right (outside the timeline range, or death before birth).
+
+    Wikidata is crowd-edited; one bad item must not abort the crawl. Dropped values are reported, CSV values stay.
+    """
+    notes: list[str] = []
+    kept: dict[str, YearValue | None] = {"birth": birth, "death": death}
+    for name, value in kept.items():
+        if value is not None and not (_MIN_YEAR <= value.year <= year_limit):
+            notes.append(f"Wikidata {name} {value.year} ignored: outside [{_MIN_YEAR}, {year_limit}]")
+            kept[name] = None
+    b, d = kept["birth"], kept["death"]
+    if b is not None and d is not None and d.year < b.year:
+        notes.append(f"Wikidata birth {b.year} / death {d.year} ignored: death before birth")
+        b = d = None
+    return b, d, notes
 
 
 def _validate_records(
@@ -242,7 +298,8 @@ def run(
             name = _clean(row.get("Họ tên")) or ""
             csv_short_info = _truncate_sentence(row.get("Mô tả"), _SHORT_INFO_LIMIT)
 
-        wiki_url = _clean(row.get("Wikipedia"))
+        # An override's wiki_url is a reviewed source: fetch it instead of the (missing or wrong) CSV link.
+        wiki_url = override_map.get(source_key, {}).get("wiki_url") or _clean(row.get("Wikipedia"))
         wiki_data = None
         is_unresolved = False
         unresolved_reason = ""
@@ -256,11 +313,14 @@ def run(
                 unresolved_reason = f"Wikipedia/Wikidata not found for {wiki_url}"
 
         if wiki_data is not None:
-            merged_life, life_conflicts = merge_life(csv_life, wiki_data.birth, wiki_data.death)
+            wd_birth, wd_death, wd_notes = _plausible_wikidata(wiki_data.birth, wiki_data.death, year_limit)
+            for desc in wd_notes:
+                conflicts.append((source_key, desc))
+            merged_life, life_conflicts = merge_life(csv_life, wd_birth, wd_death)
             for desc in life_conflicts:
                 conflicts.append((source_key, desc))
             short_info = (
-                _truncate_sentence(wiki_data.summary, _SHORT_INFO_LIMIT)
+                ruler_short_info(wiki_data.summary)
                 if kind == "ruler"
                 else csv_short_info
             )

@@ -64,3 +64,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously.
 - **Decisions:** `FiguresApi` (pure: path + query → status + JSON) behind a thin servlet so the whole contract is tested without a container; cursor stays `<year>:<id>` as specified, the `kind` tie-breaker is looked up from the id (unknown/stale cursor → 400); ENUM `kind` compared by index so rulers sort before figures; unknown list sorted by name; Jackson for JSON; Jedis pool with a short timeout; dataset version cached in-process for `cache.versionTtlSeconds`. Implemented by Claude (agy quota exhausted).
 - **Result:** PR for #18.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #14`
+- **Request:** run the full crawl and commit the dataset.
+- **Decisions:** owner approved the repository URL in the Wikimedia User-Agent (Wikidata returned 429 for a generic one); ruler short info = first sentence of the Wikipedia lead without "(chữ Hán: …)"; the live crawl aborted on Wikidata's Âu Cơ item (birth +2825, death +2520), so implausible Wikidata years are dropped and listed in the report; row 126 (no CSV link) resolved through an override whose `wiki_url` (Nguyễn Phúc Chú, Q1062945) is now fetched; 12-row spot check by Claude listed in the PR, owner spot check still open.
+- **Result:** PR for #14.
