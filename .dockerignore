@@ -9,7 +9,6 @@
 **/*.pyc
 tools/crawler/.cache
 data/sources
-legacy
 preview_images
 .handoff
 .claude

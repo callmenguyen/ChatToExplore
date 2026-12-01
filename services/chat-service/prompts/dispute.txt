@@ -1,0 +1,10 @@
+# One phrase per line (case-insensitive substring). A question containing one of them disputes our data,
+# which allows web_search even when search_figures found a good match (ChatAgent §4).
+bị sai
+không đúng
+sai rồi
+nhầm
+chưa chính xác
+không chính xác
+sai thông tin
+thông tin sai

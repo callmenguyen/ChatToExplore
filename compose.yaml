@@ -173,6 +173,37 @@ services:
       timeout: 6s
       retries: 6
 
+  chat-service:
+    build:
+      context: .
+      dockerfile: services/chat-service/Dockerfile
+      additional_contexts:
+        secret-registry: service:secret-registry-service
+    environment:
+      <<: *config
+      CHAT_HOST: 0.0.0.0
+      CHAT_DB_HOST: mysql
+      CHAT_EMBEDDING_HOST: embedding-service
+      CHAT_SEARCH_HOST: search-service
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./services/chat-service/prompts:/app/services/chat-service/prompts:ro   # chat.promptsDir, edit + restart
+    depends_on:
+      seeder:
+        condition: service_completed_successfully
+      embedding-service:
+        condition: service_healthy
+      search-service:
+        condition: service_healthy
+      secret-registry-service:   # LLM_BASE_URL / LLM_API_KEY are read per call, so they may be set after start
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/app/chat-service.jar:/app/lib/*", "com.chattoexplore.chat.Healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 20s
+
   seeder:
     build:
       context: .

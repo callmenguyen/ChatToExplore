@@ -1,0 +1,4 @@
+Câu trả lời trước không đúng định dạng ({reason}). Hãy trả lời lại đúng một trong hai dạng:
+Thought: … / Action: <tên công cụ> / Action Input: <JSON>
+hoặc
+Thought: … / Final Answer: …

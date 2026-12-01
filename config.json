@@ -58,6 +58,43 @@
     "timeoutSeconds": 30,
     "maxQueryChars": 500
   },
+  "chat": {
+    "host": "127.0.0.1",
+    "port": 7100,
+    "queueCapacity": 20,
+    "maxSteps": 6,
+    "historyTurns": 5,
+    "maxQuestionChars": 1000,
+    "searchTopK": 5,
+    "searchCandidates": 30,
+    "rrfK": 60,
+    "ragMinScore": 0.5,
+    "figureDetailMaxChars": 3000,
+    "promptsDir": "services/chat-service/prompts",
+    "db": {
+      "host": "127.0.0.1",
+      "port": 3306,
+      "name": "chattoexplore",
+      "user": "chat_ro",
+      "pool": {
+        "maxSize": 4
+      }
+    },
+    "embedding": {
+      "host": "127.0.0.1",
+      "timeoutSeconds": 30
+    },
+    "search": {
+      "host": "127.0.0.1",
+      "timeoutSeconds": 60
+    }
+  },
+  "llm": {
+    "model": "gemma-3-4b-it",
+    "temperature": 0.2,
+    "maxTokens": 1024,
+    "timeoutSeconds": 120
+  },
   "seeder": {
     "figuresFile": "data/figures.json",
     "embeddingsFile": "data/figure-embeddings.json",

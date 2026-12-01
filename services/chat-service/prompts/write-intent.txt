@@ -1,0 +1,5 @@
+# One regular expression per line (case-insensitive). A question matching any of them is a request to
+# add, edit or delete figures and gets the fixed refusal from refusal.txt without calling the LLM.
+^\s*(hãy\s+|làm ơn\s+|xin\s+)?(thêm|bổ sung|tạo)\b.*\b(vào|danh nhân|nhân vật|timeline|dòng thời gian)
+^\s*(hãy\s+|làm ơn\s+|xin\s+)?(sửa|chỉnh|chỉnh sửa|cập nhật|đổi|thay đổi)\b
+^\s*(hãy\s+|làm ơn\s+|xin\s+)?(xoá|xóa|gỡ|bỏ)\b.*\b(khỏi|danh nhân|danh sách|nhân vật|timeline|dòng thời gian)

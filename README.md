@@ -52,9 +52,7 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
   ```
 - **Cấu hình**: giá trị không bí mật nằm trong `config.json`; mọi bí mật nằm trong **secret-registry-service**, không còn file `.env` ([ADR 0018](docs/decisions/0018-secret-registry-service.md)). Chi tiết và danh sách khoá: [`docs/configuration.md`](docs/configuration.md). Thiếu khoá nào thì service dừng ngay khi khởi động và in tên khoá.
 - **Cơ sở dữ liệu (MySQL 8.4)**: schema do Flyway quản lý (`db/migrations/`); web không tự tạo bảng.
-
-- **Tải Model LLM**:
-  Tải model [gemma-3-4b-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/blob/main/gemma-3-4b-it-Q4_0.gguf) và đưa vào thư mục `legacy/chat_executor/models/`. Cấu hình file `.env` chứa API Key nếu có yêu cầu.
+- **LLM**: chatbot gọi server OpenAI-compatible của chủ dự án; đặt `LLM_BASE_URL` và `LLM_API_KEY` bằng `scripts/registry.sh set …` ([ADR 0005](docs/decisions/0005-llm-access-and-react.md)).
 
 ### 2. Chạy bằng Docker Compose (khuyến nghị)
 
@@ -74,17 +72,15 @@ scripts/registry.sh show              # xem khoá nào đã có giá trị (bí 
 
 Do hệ thống hoạt động đa Executor, bạn cần thiết lập chạy lần lượt các quy trình sau mỗi khi start:
 
-**Bước 1: Khởi chạy Search (Python)**
+**Bước 1: Khởi chạy Search (Python)** — đọc `GEMINI_API_KEY` từ secret-registry-service mỗi request
 ```bash
-cd services/search-service/
-uv run python main.py
+CONFIG_FILE=$PWD/config.json uv run --package search-service search-service
 ```
 
-**Bước 2: Khởi chạy Chat (Java)**
+**Bước 2: Khởi chạy Chat (Java)** — cần MySQL đã seed, embedding-service, search-service và secret-registry-service (đọc `LLM_BASE_URL`/`LLM_API_KEY`)
 ```bash
-cd legacy/chat_executor/
-./run.sh   # Trên môi trường bash (Linux, macOS, Git Bash)
-# Hoặc trên Windows: mvn clean package && java -jar .\target\chat_executor\chat_executor-1.0-SNAPSHOT.jar
+mvn -B -q -pl services/chat-service -am package -DskipTests
+CONFIG_FILE=$PWD/config.json DB_CHAT_RO_PASSWORD=… java -cp "services/chat-service/target/chat-service.jar:services/chat-service/target/lib/*" com.chattoexplore.chat.Main
 ```
 
 **Bước 3: Khởi chạy Web Server**

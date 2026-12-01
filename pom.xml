@@ -16,7 +16,7 @@
         <module>libs/config-java</module>
         <module>db</module>
         <module>services/web</module>
-        <!-- services/chat-service is added by #26 -->
+        <module>services/chat-service</module>
     </modules>
 
     <properties>
