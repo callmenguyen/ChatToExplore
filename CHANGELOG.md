@@ -11,4 +11,7 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Source lists of rulers and historical figures (`data/sources/`).
 - CI workflow, issue/PR templates, Dependabot.
 
+### Changed
+- Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
+
 [Unreleased]: https://github.com/callmenguyen/ChatToExplore/commits/main

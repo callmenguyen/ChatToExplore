@@ -80,3 +80,6 @@ tools/crawler/.cache/
 
 # Keep the secrets template
 !.env.example
+
+# agy-delegate session id (local only)
+.handoff/.agy-session
