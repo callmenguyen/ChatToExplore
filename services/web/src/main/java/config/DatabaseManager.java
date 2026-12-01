@@ -16,15 +16,21 @@ public final class DatabaseManager {
     private final HikariDataSource dataSource;
 
     private DatabaseManager(DbSettings settings) {
+        this.dataSource = new HikariDataSource(poolConfig(settings));
+    }
+
+    static HikariConfig poolConfig(DbSettings settings) {
         HikariConfig hikari = new HikariConfig();
         hikari.setPoolName("web-mysql");
+        // Named explicitly: a standalone Tomcat does not register drivers from WEB-INF/lib with DriverManager.
+        hikari.setDriverClassName("com.mysql.cj.jdbc.Driver");
         hikari.setJdbcUrl(settings.jdbcUrl());
         hikari.setUsername(settings.user());
         hikari.setPassword(settings.password());
         hikari.setMaximumPoolSize(settings.maxPoolSize());
         // Start even when MySQL is not up yet; connections are made on first use.
         hikari.setInitializationFailTimeout(-1);
-        this.dataSource = new HikariDataSource(hikari);
+        return hikari;
     }
 
     static synchronized void start(DbSettings settings) {

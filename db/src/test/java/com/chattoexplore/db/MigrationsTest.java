@@ -76,7 +76,7 @@ class MigrationsTest {
     @Test
     void migrationsApplyOnceAndRerunIsNoOp() {
         assertTrue(firstRun.success);
-        assertEquals(2, firstRun.migrationsExecuted);
+        assertEquals(3, firstRun.migrationsExecuted);
         assertEquals(0, flyway().migrate().migrationsExecuted);
         assertEquals(0, flyway().validateWithResult().invalidMigrations.size());
     }
@@ -98,6 +98,15 @@ class MigrationsTest {
                     column(c, "SELECT CONCAT(source_key, ':', IFNULL(anchor_year, 'null')) FROM figures ORDER BY anchor_year, kind, id"));
             List<String> plan = column(c, "EXPLAIN SELECT id FROM figures WHERE (anchor_year, id) > (1225, 0) ORDER BY anchor_year, id LIMIT 10");
             assertEquals(1, plan.size());
+        }
+    }
+
+    @Test
+    void aliasAndAttributionColumnsHoldLongText() throws Exception {
+        try (Connection c = root()) {
+            assertEquals(List.of("image_author:text", "other_names:text"), column(c, "SELECT CONCAT(column_name, ':', data_type)"
+                    + " FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'figures'"
+                    + " AND column_name IN ('other_names', 'image_author') ORDER BY column_name"));
         }
     }
 
