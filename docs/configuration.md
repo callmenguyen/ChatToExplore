@@ -50,6 +50,13 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `seeder.embedding.batchSize` | int | seeder | texts per `EMBED_REQ` (≤ `embedding.maxTexts`) |
 | `seeder.embedding.model`, `seeder.embedding.dim` | string/int | seeder | expected model and dimension; a mismatch stops the seed |
 | `seeder.embedding.maxChars` | int | seeder | characters of each figure's text that are embedded |
+| `web.redis.host`, `web.redis.port` | string/int | web | Redis for the figure cache |
+| `web.redis.timeoutMillis` | int | web | Redis connect/read timeout (short: a dead Redis must not slow reads) |
+| `web.redis.pool.maxSize` | int | web | Jedis pool size |
+| `timeline.chunkSize` | int | web (UI) | cards per infinite-scroll request |
+| `timeline.maxChunkSize` | int | web | largest `limit` accepted by `/api/figures` (above → 400) |
+| `cache.ttlSeconds` | int | web | TTL of cached API responses in Redis |
+| `cache.versionTtlSeconds` | int | web | how long `dataset_version` is cached in-process |
 
 ## Secrets (`.env`)
 

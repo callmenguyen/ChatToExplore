@@ -22,6 +22,8 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 
 - Seeder `services/seeder` (`seed`): loads `data/figures.json` into MySQL idempotently (SHA-256 check, upsert by `source_key`, deletes vanished rows, bumps `dataset_version`) and stores bge-m3 embeddings for new/changed figures; embeddings are fetched before the single write transaction, so a failing embedding-service changes nothing ([#17](https://github.com/callmenguyen/ChatToExplore/issues/17)).
 
+- Public read API in `web`: `GET /api/dataset-version`, `/api/figures?after=<year>:<id>&limit=<n>` (keyset order anchor year → rulers first → id, no pagination), `/api/figures/unknown`, `/api/figures/{id}`; Redis cache-aside with dataset-versioned keys, MySQL fallback with a warning when Redis is down ([#18](https://github.com/callmenguyen/ChatToExplore/issues/18)).
+
 ### Changed
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).

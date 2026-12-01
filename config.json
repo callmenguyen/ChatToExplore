@@ -12,6 +12,14 @@
     "chatService": {
       "host": "localhost",
       "port": 8888
+    },
+    "redis": {
+      "host": "localhost",
+      "port": 6379,
+      "timeoutMillis": 500,
+      "pool": {
+        "maxSize": 16
+      }
     }
   },
   "crawler": {
@@ -54,5 +62,13 @@
       "dim": 1024,
       "maxChars": 2000
     }
+  },
+  "timeline": {
+    "chunkSize": 40,
+    "maxChunkSize": 100
+  },
+  "cache": {
+    "ttlSeconds": 3600,
+    "versionTtlSeconds": 30
   }
 }
