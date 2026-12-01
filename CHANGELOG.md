@@ -37,6 +37,8 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 
 - `chat-service` (Java 21): the chatbot backend. A text ReAct agent on the owner's OpenAI-compatible LLM (prompts are files in `services/chat-service/prompts/`) answers from our data first: `search_figures` combines accent-insensitive MySQL FULLTEXT with bge-m3 vectors (RRF), `get_figure` reads a record (estimated birth years are never shown), `scroll_to` moves the timeline to a figure found in the same answer, and `web_search` (Gemini) is allowed only when our data has no good match or the question says our data is wrong, with its sources listed. Requests to add or edit figures get a fixed refusal. One request at a time per user; a full queue answers "Hệ thống đang bận, vui lòng thử lại"; an unreachable LLM answers "Chatbot tạm thời không khả dụng" and the log names the reason ([#26](https://github.com/callmenguyen/ChatToExplore/issues/26)).
 
+- Chat panel on the timeline: "Hỏi về lịch sử" opens it; visitors see "Đăng nhập để trò chuyện" and no connection is made. Logged-in users chat over a WebSocket (`/ws/chat`, session required, foreign origins refused), see progress ("Đang tìm trong dữ liệu…"), get sanitized Markdown answers with their web sources, and the timeline scrolls to the person the answer is about. The conversation is kept: reopening the page shows your earlier turns, and only yours ([#27](https://github.com/callmenguyen/ChatToExplore/issues/27)).
+
 ### Changed
 - CI also builds every service's Docker image on each PR (no push) and checks that `compose.yaml` is valid without `.env` ([#23](https://github.com/callmenguyen/ChatToExplore/issues/23)).
 - `docker compose up --build` needs no `.env` any more: every service gets its secrets from `secret-registry-service` at start ([#47](https://github.com/callmenguyen/ChatToExplore/issues/47)).
@@ -47,6 +49,7 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
 
 ### Removed
+- The old polling chat (`/chat` servlet, `ChatBO`, `ChatDAO`, chat DTOs, `js/chat.js`, `css/chat.css`), replaced by the WebSocket chat ([#27](https://github.com/callmenguyen/ChatToExplore/issues/27)).
 - The old local-LLM chat executor (`legacy/chat_executor`, Llama GGUF in-process), replaced by `chat-service` ([#26](https://github.com/callmenguyen/ChatToExplore/issues/26)).
 - Server code for per-user figures and chat flags (`FigureServlet`, `ImageUploadServlet`, `FigureBO`, `FigureDAO`, `FlagDAO`, `UserFigure`); the old chat no longer saves figures ([#20](https://github.com/callmenguyen/ChatToExplore/issues/20)).
 - Add/edit figure forms on the home page (editing is locked for shared figures) and the old chat widget, which returns with the new chat panel in #27 ([#19](https://github.com/callmenguyen/ChatToExplore/issues/19)).

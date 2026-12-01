@@ -4,6 +4,11 @@ import com.chattoexplore.config.Config;
 import com.chattoexplore.web.auth.AccountService;
 import com.chattoexplore.web.auth.AuthServlets;
 import com.chattoexplore.web.auth.AuthSettings;
+import com.chattoexplore.web.chat.ChatEndpoint;
+import com.chattoexplore.web.chat.ChatEndpointConfigurator;
+import com.chattoexplore.web.chat.ChatHistory;
+import com.chattoexplore.web.chat.ChatRelay;
+import com.chattoexplore.web.chat.ChatSettings;
 import com.chattoexplore.web.figures.ApiSettings;
 import com.chattoexplore.web.figures.FigureRepository;
 import com.chattoexplore.web.figures.FiguresApi;
@@ -29,7 +34,7 @@ public class StartupListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent event) {
         Config.orExit(() -> {
             Config config = Config.fromEnvironment();
-            ChatServiceSettings.from(config);
+            ChatSettings chat = ChatSettings.from(config);
             DbSettings db = DbSettings.from(config);
             RedisSettings redisSettings = RedisSettings.from(config);
             ApiSettings apiSettings = ApiSettings.from(config);
@@ -44,6 +49,10 @@ public class StartupListener implements ServletContextListener {
             event.getServletContext().setSessionTimeout(authSettings.sessionTimeoutMinutes());
             event.getServletContext().setAttribute(AuthServlets.ACCOUNTS_ATTRIBUTE, new AccountService(
                     DatabaseManager.getInstance().dataSource(), new BCryptPasswordEncoder(authSettings.bcryptCost())));
+            event.getServletContext().setAttribute(ChatEndpoint.RELAY_ATTRIBUTE,
+                    new ChatRelay(chat, new ChatHistory(DatabaseManager.getInstance().dataSource())));
+            ChatEndpointConfigurator.allowOrigins(chat.allowedOrigins());
+            event.getServletContext().setAttribute("chatMaxQuestionChars", chat.maxQuestionChars());
             return config;
         });
     }

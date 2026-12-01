@@ -20,6 +20,7 @@ $(document).ready(function() {
         $('#loginForm').addClass('hidden');
         clearMessages();
     });
+    if (window.location.hash === '#register') $('#registerToggle').click(); // "Đăng ký" link from the chat panel
 
     // Handle login form submission
     $('#loginForm').submit(function(e) {
