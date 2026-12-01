@@ -59,3 +59,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously.
 - **Decisions:** acceptance tests by Claude on real MySQL 8.4 (testcontainers-python) for DP-11…DP-14; agy's quota is exhausted (resets in ~7 days), so Claude implemented the seeder against the locked tests; fixed a bug in Claude's own test fixture (SQL split on `;` inside a migration comment) and re-locked it; embeddings fetched before the transaction; embedded text = identity fields + short info + start of detail, capped by `seeder.embedding.maxChars`.
 - **Result:** PR for #17.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #18`
+- **Request:** continue the backlog autonomously.
+- **Decisions:** `FiguresApi` (pure: path + query → status + JSON) behind a thin servlet so the whole contract is tested without a container; cursor stays `<year>:<id>` as specified, the `kind` tie-breaker is looked up from the id (unknown/stale cursor → 400); ENUM `kind` compared by index so rulers sort before figures; unknown list sorted by name; Jackson for JSON; Jedis pool with a short timeout; dataset version cached in-process for `cache.versionTtlSeconds`. Implemented by Claude (agy quota exhausted).
+- **Result:** PR for #18.

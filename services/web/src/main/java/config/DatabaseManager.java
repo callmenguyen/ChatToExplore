@@ -42,6 +42,10 @@ public final class DatabaseManager {
         return current;
     }
 
+    public javax.sql.DataSource dataSource() {
+        return dataSource;
+    }
+
     public Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }

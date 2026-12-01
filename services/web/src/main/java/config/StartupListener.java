@@ -1,6 +1,13 @@
 package config;
 
 import com.chattoexplore.config.Config;
+import com.chattoexplore.web.figures.ApiSettings;
+import com.chattoexplore.web.figures.FigureRepository;
+import com.chattoexplore.web.figures.FiguresApi;
+import com.chattoexplore.web.figures.FiguresServlet;
+import com.chattoexplore.web.figures.RedisFigureCache;
+import java.time.Clock;
+import redis.clients.jedis.JedisPool;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 import javax.servlet.annotation.WebListener;
@@ -12,20 +19,31 @@ import javax.servlet.annotation.WebListener;
 @WebListener
 public class StartupListener implements ServletContextListener {
 
+    private JedisPool redis;
+
     @Override
     public void contextInitialized(ServletContextEvent event) {
         Config.orExit(() -> {
             Config config = Config.fromEnvironment();
             ChatServiceSettings.from(config);
             DbSettings db = DbSettings.from(config);
+            RedisSettings redisSettings = RedisSettings.from(config);
+            ApiSettings apiSettings = ApiSettings.from(config);
             AppConfig.set(config);
             DatabaseManager.start(db);
+            redis = redisSettings.pool();
+            FiguresApi api = new FiguresApi(new FigureRepository(DatabaseManager.getInstance().dataSource()),
+                    new RedisFigureCache(redis), apiSettings, Clock.systemUTC());
+            event.getServletContext().setAttribute(FiguresServlet.API_ATTRIBUTE, api);
             return config;
         });
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent event) {
+        if (redis != null) {
+            redis.close();
+        }
         DatabaseManager.stop();
     }
 }
