@@ -2,10 +2,7 @@
 
 All notable changes to ChatToExplore are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [Semantic Versioning](https://semver.org/).
 
-<!-- Groups per version: ### Added · ### Changed · ### Fixed · ### Removed · ### Removed
-- `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
-
-### Security · ### Maintenance · ### Upgrade notes -->
+<!-- Groups per version: ### Added · ### Changed · ### Fixed · ### Removed · ### Security · ### Maintenance · ### Upgrade notes -->
 
 ## [Unreleased]
 
@@ -19,9 +16,14 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 
 - Database schema as Flyway migrations (`db/migrations/`): `figures` (generated `anchor_year` + keyset index, accent-insensitive FULLTEXT), `figure_embeddings`, `dataset_meta`, `users`, `chat_messages`; least-privilege MySQL users `app_rw` and `chat_ro`; migration tests on a real MySQL 8.4 (Testcontainers) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
 
+- Dataset crawler `tools/crawler` (`uv run --package crawler crawl`): builds `data/figures.json` + `data/crawl-report.md` from the two source CSVs with Wikipedia, Wikidata and Commons; deterministic output, on-disk HTTP cache, rate limit and `Retry-After` retries, overrides file, validation that writes nothing on failure ([#13](https://github.com/callmenguyen/ChatToExplore/issues/13)).
+
 ### Changed
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
+
+### Removed
+- `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
 
 ### Security
 - The database password hardcoded in `DatabaseManager.java` is removed from the code; it remains in git history and must be treated as leaked (rotate it) ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).

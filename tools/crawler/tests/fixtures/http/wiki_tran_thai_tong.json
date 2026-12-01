@@ -1,0 +1,22 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "redirects": [
+      {
+        "from": "Trần Cảnh",
+        "to": "Trần Thái Tông"
+      }
+    ],
+    "pages": {
+      "12345": {
+        "pageid": 12345,
+        "ns": 0,
+        "title": "Trần Thái Tông",
+        "extract": "Trần Thái Tông (1218 – 1277), tên húy là Trần Cảnh, là vị hoàng đế đầu tiên của nhà Trần.\n\n== Thân thế ==\nÔng sinh năm 1218 tại phủ Long Hưng.\n\n=== Thời thơ ấu ===\nLớn lên trong gia tộc họ Trần.\n\n== Xem thêm ==\nNhà Trần",
+        "pageprops": {
+          "wikibase_item": "Q4"
+        }
+      }
+    }
+  }
+}

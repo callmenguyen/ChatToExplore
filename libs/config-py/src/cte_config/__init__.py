@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, TypeVar
 
-__all__ = ["Config", "ConfigError", "env_name", "or_exit"]
+__all__ = ["CONFIG_FILE_VARIABLE", "Config", "ConfigError", "env_name", "or_exit"]
 
 _T = TypeVar("_T")
 CONFIG_FILE_VARIABLE = "CONFIG_FILE"

@@ -36,6 +36,7 @@ mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
 uv run --package <name> pytest                      # Python tests per package (run from the package dir)
 uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 byte stream
+CONFIG_FILE=$PWD/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
 # JS pure modules (once added): node --test
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
 ```

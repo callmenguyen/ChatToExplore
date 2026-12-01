@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "Q4": {
+      "id": "Q4",
+      "type": "item",
+      "aliases": {
+        "vi": [
+          { "language": "vi", "value": "Trần Cảnh" },
+          { "language": "vi", "value": "Thái Tông" },
+          { "language": "vi", "value": "Trần Cảnh" }
+        ]
+      },
+      "claims": {
+        "P569": [
+          {
+            "rank": "normal",
+            "mainsnak": {
+              "snaktype": "value",
+              "datavalue": {
+                "type": "time",
+                "value": { "time": "+1218-07-17T00:00:00Z", "precision": 11 }
+              }
+            }
+          }
+        ],
+        "P570": [
+          {
+            "rank": "normal",
+            "mainsnak": {
+              "snaktype": "value",
+              "datavalue": {
+                "type": "time",
+                "value": { "time": "+1277-05-05T00:00:00Z", "precision": 11 }
+              }
+            }
+          }
+        ],
+        "P19": [
+          {
+            "rank": "normal",
+            "mainsnak": {
+              "snaktype": "value",
+              "datavalue": {
+                "type": "wikibase-entityid",
+                "value": { "id": "Q36954" }
+              }
+            }
+          }
+        ],
+        "P18": [
+          {
+            "rank": "normal",
+            "mainsnak": {
+              "snaktype": "value",
+              "datavalue": {
+                "type": "string",
+                "value": "Tran_Thai_Tong.jpg"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "success": 1
+}
