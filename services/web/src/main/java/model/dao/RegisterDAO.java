@@ -10,11 +10,9 @@ import config.DatabaseManager;
 public class RegisterDAO {
     
     private static final String INSERT_USER_SQL = 
-        "INSERT INTO users (username, password, fullName) VALUES (?, ?, ?)";
+        "INSERT INTO users (username, password_hash, full_name) VALUES (?, ?, ?)";
     private static final String SELECT_USER_SQL = 
         "SELECT username FROM users WHERE username = ?";
-    private static final String INSERT_USER_FIGURE_SQL = 
-        "INSERT INTO user_figures (userName, figureId) VALUES (?, ?)";
     
     private final DatabaseManager dbManager;
     
@@ -23,7 +21,7 @@ public class RegisterDAO {
     }
     
     /**
-     * Lưu user mới và tự động thêm 3 nhân vật mặc định
+     * Lưu user mới
      */
     public boolean saveUser(User user) {
         Connection connection = null;
@@ -40,15 +38,6 @@ public class RegisterDAO {
                 if (stmt.executeUpdate() == 0) {
                     connection.rollback();
                     return false;
-                }
-            }
-            
-            // 2. Insert 3 user_figures mặc định (figureId: 1, 2, 3)
-            try (PreparedStatement stmt = connection.prepareStatement(INSERT_USER_FIGURE_SQL)) {
-                for (int figureId = 1; figureId <= 3; figureId++) {
-                    stmt.setString(1, user.getUsername());
-                    stmt.setInt(2, figureId);
-                    stmt.executeUpdate();
                 }
             }
             

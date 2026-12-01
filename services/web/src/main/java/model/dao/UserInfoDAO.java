@@ -10,9 +10,9 @@ import java.sql.SQLException;
 
 public class UserInfoDAO {
 
-    private static final String SELECT_USER = "SELECT username, password, fullName FROM users WHERE username = ?";
-    private static final String UPDATE_FULLNAME = "UPDATE users SET fullName = ? WHERE username = ?";
-    private static final String UPDATE_PASSWORD = "UPDATE users SET password = ? WHERE username = ?";
+    private static final String SELECT_USER = "SELECT username, password_hash, full_name FROM users WHERE username = ?";
+    private static final String UPDATE_FULLNAME = "UPDATE users SET full_name = ? WHERE username = ?";
+    private static final String UPDATE_PASSWORD = "UPDATE users SET password_hash = ? WHERE username = ?";
 
     private final DatabaseManager dbManager;
 
@@ -30,8 +30,8 @@ public class UserInfoDAO {
                 if (rs.next()) {
                     User u = new User();
                     u.setUsername(rs.getString("username"));
-                    u.setPassword(rs.getString("password"));
-                    u.setFullName(rs.getString("fullName"));
+                    u.setPassword(rs.getString("password_hash"));
+                    u.setFullName(rs.getString("full_name"));
                     return u;
                 }
             }

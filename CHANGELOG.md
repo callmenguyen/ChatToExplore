@@ -2,7 +2,10 @@
 
 All notable changes to ChatToExplore are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [Semantic Versioning](https://semver.org/).
 
-<!-- Groups per version: ### Added · ### Changed · ### Fixed · ### Removed · ### Security · ### Maintenance · ### Upgrade notes -->
+<!-- Groups per version: ### Added · ### Changed · ### Fixed · ### Removed · ### Removed
+- `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
+
+### Security · ### Maintenance · ### Upgrade notes -->
 
 ## [Unreleased]
 
@@ -13,6 +16,8 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Inter-service protocol CTE1 (`docs/protocol.md`): framed binary TCP + MessagePack, with Java (`libs/protocol-java`) and Python (`libs/protocol-py`) codecs, servers and clients that produce byte-identical frames (shared test vectors), and a `cte-dump` debugging tool ([#12](https://github.com/callmenguyen/ChatToExplore/issues/12)).
 
 - Configuration loader for Java (`libs/config-java`) and Python (`libs/config-py`): `config.json` + environment overrides, no defaults in code, a missing key stops the service with one red line naming the key and the file; `docs/configuration.md` lists every key ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
+
+- Database schema as Flyway migrations (`db/migrations/`): `figures` (generated `anchor_year` + keyset index, accent-insensitive FULLTEXT), `figure_embeddings`, `dataset_meta`, `users`, `chat_messages`; least-privilege MySQL users `app_rw` and `chat_ro`; migration tests on a real MySQL 8.4 (Testcontainers) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
 
 ### Changed
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).

@@ -39,3 +39,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously (same standing approval as #12).
 - **Decisions:** loaders read only `config.json` + process environment (Compose `env_file` / `set -a; . ./.env` locally), no `.env` parsing in code; config path comes from the required `CONFIG_FILE` variable; env name = key path in UPPER_SNAKE (`web.chatService.port` → `WEB_CHAT_SERVICE_PORT`); web validates every key in a `@WebListener` at startup and exits 1 on a missing one; runtime schema creation removed from `DatabaseManager` (Flyway owns the schema, #15); libraries delegated to agy against Claude's locked acceptance tests, web integration done by Claude.
 - **Result:** PR for #11.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #15`
+- **Request:** continue the backlog autonomously.
+- **Decisions:** schema written by Claude (data contract, not delegated); `anchor_year` as a STORED generated column with index `(anchor_year, kind, id)`; CHECK constraints for ruler reigns and date order; DB users created in `V2` from Flyway placeholders fed by `.env` (rotation = manual `ALTER USER`, applied migrations are never edited); MySQL must run with `--innodb-ft-min-token-size=1` because Vietnamese syllables are often 1–2 letters (Lê, Lý, Hồ); test-only Maven module `db` applies the migrations with Testcontainers (needs Docker); web DAOs renamed to the new `users` columns.
+- **Result:** PR for #15.
