@@ -26,7 +26,7 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.db.name` | string | web | database (schema) name |
 | `web.db.user` | string | web | MySQL user for web: `app_rw` (ADR 0011) |
 | `web.db.pool.maxSize` | int | web | HikariCP maximum pool size |
-| `web.chatService.host` | string | web | chat backend host (legacy executor until #26) |
+| `web.chatService.host` | string | web | chat backend host (chat-service from #27) |
 | `web.chatService.port` | int | web | chat backend port |
 | `crawler.userAgent` | string | crawler | User-Agent sent to Wikimedia APIs (their policy asks for contact info) |
 | `crawler.cacheDir` | path | crawler | on-disk HTTP cache (relative to the directory of `config.json`) |
@@ -42,6 +42,27 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `search.model` | string | search-service | Gemini model used with Google Search grounding |
 | `search.timeoutSeconds` | float | search-service | timeout of one Gemini call |
 | `search.maxQueryChars` | int | search-service | longest accepted `SEARCH_REQ.query` (longer → `bad_request`) |
+| `chat.host` | string | chat-service | bind address (compose: `0.0.0.0`) |
+| `chat.port` | int | chat-service, web | CTE1 port of chat-service |
+| `chat.queueCapacity` | int | chat-service | chat requests that may wait for the single worker (full → `busy`) |
+| `chat.maxSteps` | int | chat-service | tool calls allowed per question (more → `agent_failed`) |
+| `chat.historyTurns` | int | chat-service | earlier question/answer pairs passed to the LLM |
+| `chat.maxQuestionChars` | int | chat-service | longest accepted question (longer → `bad_request`) |
+| `chat.searchTopK` | int | chat-service | figures returned by `search_figures` |
+| `chat.searchCandidates` | int | chat-service | keyword and semantic candidates merged by RRF |
+| `chat.rrfK` | int | chat-service | RRF constant k (ADR 0006) |
+| `chat.ragMinScore` | float | chat-service | best cosine below this lets the agent use `web_search` |
+| `chat.figureDetailMaxChars` | int | chat-service | characters of `detail_md` given to the LLM by `get_figure` |
+| `chat.promptsDir` | path | chat-service | prompt files (relative to the directory of `config.json`; edit, then restart) |
+| `chat.db.host`, `chat.db.port`, `chat.db.name` | string/int/string | chat-service | MySQL location |
+| `chat.db.user` | string | chat-service | MySQL user: `chat_ro`, SELECT only (ADR 0007) |
+| `chat.db.pool.maxSize` | int | chat-service | HikariCP pool size |
+| `chat.embedding.host`, `chat.embedding.timeoutSeconds` | string/float | chat-service | embedding-service for query vectors (port: `embedding.port`, model: `embedding.model`) |
+| `chat.search.host`, `chat.search.timeoutSeconds` | string/float | chat-service | search-service for `web_search` (port: `search.port`) |
+| `llm.model` | string | chat-service | model name sent to the OpenAI-compatible server (URL and key: registry) |
+| `llm.temperature` | float | chat-service | sampling temperature |
+| `llm.maxTokens` | int | chat-service | `max_tokens` per LLM call |
+| `llm.timeoutSeconds` | float | chat-service | timeout of one LLM call (connect + response) |
 | `secretRegistry.host` | string | secret-registry-service, secret-env | registry address (server: bind address, clients: where to connect; compose sets both) |
 | `secretRegistry.port` | int | secret-registry-service, secret-env | registry TCP port |
 | `secretRegistry.timeoutSeconds` | float | secret-env, healthcheck | connect/read timeout of a registry call |

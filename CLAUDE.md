@@ -25,7 +25,6 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 ## Layout (ADR 0003)
 
 - `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `services/secret-registry-service` is a Go module (uses `libs/protocol-go` via `replace`); `libs/protocol-java`, `libs/protocol-py`, `libs/protocol-go` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors all must match; `libs/config-java`, `libs/config-py` — config loaders (`docs/configuration.md`).
-- `legacy/chat_executor/` — old local-LLM executor, outside the build graph until #26 replaces it.
 - `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
 
@@ -37,15 +36,15 @@ docker compose up --build -d --wait                 # whole stack, no .env neede
 scripts/registry.sh keys | show | set KEY           # owner: inspect/set secrets (values via stdin/hidden prompt)
 (cd libs/protocol-go && go vet ./... && go test -race ./...)                  # Go CTE1 codec
 (cd services/secret-registry-service && go vet ./... && go test -race ./...)  # secret registry + secret-env
-scripts/tests/secret-registry.test.sh               # e2e on a throwaway stack (local only; HF_CACHE_VOLUME=<vol> reuses the model)
+scripts/tests/secret-registry.test.sh               # e2e (registry + chat-service with a fake LLM) on a throwaway stack (local only; HF_CACHE_VOLUME=<vol> reuses the model)
 docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/figure-embeddings.json  # after a re-seed of a new dataset (ADR 0017)
-mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
 uv run --package <name> pytest                      # Python tests per package (run from the package dir)
 uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 byte stream
 CONFIG_FILE=$PWD/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
 CONFIG_FILE=$PWD/config.json uv run --package embedding-service embedding-service      # bge-m3 over CTE1 (downloads ~2 GB model once)
 CONFIG_FILE=$PWD/config.json uv run --package search-service search-service    # Gemini web search over CTE1 (key from the registry)
+mvn -B -q -pl services/chat-service -am package -DskipTests && CONFIG_FILE=$PWD/config.json DB_CHAT_RO_PASSWORD=… java -cp "services/chat-service/target/chat-service.jar:services/chat-service/target/lib/*" com.chattoexplore.chat.Main  # chat agent over CTE1
 CONFIG_FILE=$PWD/config.json uv run --package seeder seed                              # load data/figures.json + embeddings
 node --test 'services/web/src/test/js/*.test.mjs'  # JS pure modules (year format, feed/cache logic)
 # Browser checks (local only, never in CI without owner approval): Playwright MCP

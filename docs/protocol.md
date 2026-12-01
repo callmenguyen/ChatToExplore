@@ -71,6 +71,7 @@ Every reply carries the request id of the request it answers.
 | `busy` | chat queue full | closed after reply |
 | `in_flight` | user already has a pending chat request | closed after reply |
 | `unavailable` | an upstream (LLM, Gemini, model) failed or timed out, or the secrets file cannot be decrypted | closed after reply |
+| `agent_failed` | the chat agent could not finish: the LLM broke the ReAct format twice in one step, or `chat.maxSteps` was reached | closed after reply |
 | `internal` | unexpected server error | closed after reply |
 | `truncated` | stream ended in the middle of a frame (reader-side only; nothing can be sent back) | already closed |
 

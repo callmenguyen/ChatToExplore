@@ -6,6 +6,8 @@ COPY pom.xml ./
 COPY libs/protocol-java libs/protocol-java
 COPY libs/config-java libs/config-java
 COPY db db
+# the root aggregator lists every module; only its pom is needed for this build
+COPY services/chat-service/pom.xml services/chat-service/pom.xml
 COPY services/web services/web
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -pl services/web -am package -DskipTests
 

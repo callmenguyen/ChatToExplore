@@ -28,8 +28,6 @@ jobs:
           cache: maven
       - name: Java modules (root aggregator)
         run: mvn -B verify
-      - name: legacy chat executor (removed by #26)
-        run: mvn -B -f legacy/chat_executor/pom.xml verify
   python:
     name: Python workspace
     runs-on: ubuntu-latest
