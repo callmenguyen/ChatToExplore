@@ -39,7 +39,7 @@ uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 by
 CONFIG_FILE=$PWD/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
 CONFIG_FILE=$PWD/config.json uv run --package embedding-service embedding-service      # bge-m3 over CTE1 (downloads ~2 GB model once)
 CONFIG_FILE=$PWD/config.json uv run --package seeder seed                              # load data/figures.json + embeddings
-# JS pure modules (once added): node --test
+node --test 'services/web/src/test/js/*.test.mjs'  # JS pure modules (year format, feed/cache logic)
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
 ```
 Update this block in the same PR that changes the layout or adds a command.
