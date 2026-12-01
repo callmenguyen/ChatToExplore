@@ -21,18 +21,20 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 - Identity only in `web` (BCrypt, server session); internal services trust `web` on the private network — [0011](docs/decisions/0011-identity-and-service-trust.md).
 - Business: figures are read-only shared data; add/edit is **locked** (403 `feature_locked`), not deleted. Every ruler is included regardless of historical merit.
 
-## Layout (target, see ADR 0003; the old `src/` layout is being migrated)
+## Layout (ADR 0003)
 
-- `services/<name>/` — one service each; `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs.
+- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs.
+- `legacy/chat_executor/` — old local-LLM executor, outside the build graph until #26 replaces it.
 - `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
 
 ## Commands
 
 ```bash
-mvn -B verify                                   # web (current layout) — build + tests
-mvn -B -f src/chat_executor/pom.xml verify      # old chat executor (replaced by services/chat-service)
-# Python (per package, once migrated): uv run --package <name> pytest
+mvn -B verify                                       # all Java modules (root aggregator) — build + tests
+mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
+uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
+uv run --package <name> pytest                      # Python tests per package (once packages have tests)
 # JS pure modules (once added): node --test
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
 ```
@@ -64,7 +66,7 @@ Update this block in the same PR that changes the layout or adds a command.
 
 ## Versioning and release
 
-- Version in the root `pom.xml` (single source; other packages follow). CHANGELOG: Keep a Changelog, user-visible changes under `[Unreleased]`. Process: `docs/WORKFLOW.md`.
+- Version in the root `pom.xml` (`0.1.0-SNAPSHOT`; single source, other packages follow). CHANGELOG: Keep a Changelog, user-visible changes under `[Unreleased]`. Process: `docs/WORKFLOW.md`.
 
 ## Working with AI agents
 

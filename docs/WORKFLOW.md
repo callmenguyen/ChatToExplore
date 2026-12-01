@@ -1,7 +1,7 @@
 # Workflow — ChatToExplore
 
 ## Branches and commits
-- Default branch `main` (protected: PR + green CI required, no force-push).
+- Default branch `main` (not protected by owner choice; still: every change via PR with green CI, no force-push).
 - Issue branches: `feat/<N>-slug`, `fix/<N>-slug`; others: `docs/…`, `ci/…`, `chore/…`.
 - Conventional commits: `feat(scope): …`, `fix(scope): …`, `docs: …`, `ci: …`, `chore(deps): …`, `test: …`.
 

@@ -11,7 +11,7 @@
 <div align="center">
   <a href="https://github.com/antialberteinstein/ChatToExplore/stargazers" target="_blank"><img src="https://img.shields.io/github/stars/antialberteinstein/ChatToExplore?style=social" alt="GitHub stars"></a>
   <a href="https://github.com/antialberteinstein/ChatToExplore/network/members" target="_blank"><img src="https://img.shields.io/github/forks/antialberteinstein/ChatToExplore?style=social" alt="GitHub forks"></a>
-  <img src="https://img.shields.io/badge/Java-8%2B-blue" alt="Java 8+">
+  <img src="https://img.shields.io/badge/Java-21-blue" alt="Java 21">
   <img src="https://img.shields.io/badge/Python-3.10%2B-yellow" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Tomcat-9.x-orange" alt="Tomcat 9">
   <img src="https://img.shields.io/badge/MySQL-8.0%2B-lightgrey" alt="MySQL">
@@ -46,15 +46,15 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
 
 ### 1. Chuẩn bị môi trường
 
-- **Cài đặt Python dependencies** (Tại thư mục `src/search_executor/`):
+- **Cài đặt Python dependencies** (dùng [uv](https://docs.astral.sh/uv/), tại thư mục gốc):
   ```bash
-  pip install -r requirements.txt
+  uv sync --frozen --all-packages
   ```
 - **Cơ sở dữ liệu (MySQL)**:
-  Thực thi file `database.sql` ở thư mục gốc để khởi tạo schema cho DB. Nhớ cập nhật cấu hình thông tin kết nối trong `src/main/java/config/DatabaseManager.java`.
+  Thực thi file `database.sql` ở thư mục gốc để khởi tạo schema cho DB. Nhớ cập nhật cấu hình thông tin kết nối trong `services/web/src/main/java/config/DatabaseManager.java`.
 
 - **Tải Model LLM**:
-  Tải model [gemma-3-4b-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/blob/main/gemma-3-4b-it-Q4_0.gguf) và đưa vào thư mục `src/chat_executor/models/`. Cấu hình file `.env` chứa API Key nếu có yêu cầu.
+  Tải model [gemma-3-4b-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/blob/main/gemma-3-4b-it-Q4_0.gguf) và đưa vào thư mục `legacy/chat_executor/models/`. Cấu hình file `.env` chứa API Key nếu có yêu cầu.
 
 ### 2. Chạy chương trình
 
@@ -62,13 +62,13 @@ Do hệ thống hoạt động đa Executor, bạn cần thiết lập chạy l�
 
 **Bước 1: Khởi chạy Search (Python)**
 ```bash
-cd src/search_executor/
-python main.py
+cd services/search-service/
+uv run python main.py
 ```
 
 **Bước 2: Khởi chạy Chat (Java)**
 ```bash
-cd src/chat_executor/
+cd legacy/chat_executor/
 ./run.sh   # Trên môi trường bash (Linux, macOS, Git Bash)
 # Hoặc trên Windows: mvn clean package && java -jar .\target\chat_executor\chat_executor-1.0-SNAPSHOT.jar
 ```
@@ -76,7 +76,7 @@ cd src/chat_executor/
 **Bước 3: Khởi chạy Web Server**
 Trở lại thư mục root của dự án, sử dụng Maven Cargo Plugin nhúng Tomcat 9:
 ```bash
-mvn initialize cargo:run
+mvn -B install -DskipTests && mvn -pl services/web initialize cargo:run
 ```
 *(Lệnh `initialize` sẽ giúp tạo tự động các thư mục ảnh tĩnh bị thiếu)*.
 

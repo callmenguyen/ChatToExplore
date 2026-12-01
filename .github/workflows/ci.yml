@@ -26,10 +26,22 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # Current layout; replaced by the multi-module build when services/ lands (ADR 0003).
-      - name: web
+      - name: Java modules (root aggregator)
         run: mvn -B verify
-      - name: chat executor (legacy)
-        run: mvn -B -f src/chat_executor/pom.xml verify
-  # python: uv run pytest per package — added with the first Python service
+      - name: legacy chat executor (removed by #26)
+        run: mvn -B -f legacy/chat_executor/pom.xml verify
+  python:
+    name: Python workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10
+      - name: Sync workspace from lockfile
+        run: uv sync --frozen --all-packages
+      - name: Byte-compile all Python sources
+        run: uv run python -m compileall -q services
+      # pytest steps are added per package as tests land (#12, #13, #16, #17, #25)
   # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)
