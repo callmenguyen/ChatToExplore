@@ -65,5 +65,5 @@ jobs:
         with:
           node-version: '22'
       - name: Pure ES modules (node --test, no browser)
-        run: node --test services/web/src/test/js/
+        run: node --test 'services/web/src/test/js/*.test.mjs'
   # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)
