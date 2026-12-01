@@ -83,6 +83,42 @@ public final class AccountService {
         }
     }
 
+    /** For a logged-in user: the current password must match; the new one follows the registration rules. */
+    public AuthResult changePassword(String username, String currentPassword, String newPassword) {
+        String invalid = validatePassword(newPassword, "Mật khẩu mới phải có ít nhất 6 ký tự");
+        if (invalid != null) {
+            return AuthResult.fail(invalid);
+        }
+        AuthResult current = currentPassword == null ? AuthResult.fail(LOGIN_FAILED) : login(username, currentPassword);
+        if (!current.success()) {
+            return AuthResult.fail(SYSTEM_ERROR.equals(current.message()) ? SYSTEM_ERROR : "Mật khẩu hiện tại không đúng");
+        }
+        return update("UPDATE users SET password_hash = ? WHERE username = ?", encoder.encode(newPassword), current.username(),
+                new AuthResult(true, "Đổi mật khẩu thành công", current.username(), current.fullName()));
+    }
+
+    /** For a logged-in user. */
+    public AuthResult updateFullName(String username, String rawFullName) {
+        String invalid = validateFullName(rawFullName);
+        if (invalid != null) {
+            return AuthResult.fail(invalid);
+        }
+        String fullName = rawFullName.trim();
+        return update("UPDATE users SET full_name = ? WHERE username = ?", fullName, username,
+                new AuthResult(true, "Cập nhật thông tin thành công", username, fullName));
+    }
+
+    private AuthResult update(String sql, String value, String username, AuthResult onSuccess) {
+        try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, value);
+            ps.setString(2, username);
+            return ps.executeUpdate() == 1 ? onSuccess : AuthResult.fail(SYSTEM_ERROR);
+        } catch (SQLException e) {
+            LOG.log(Level.SEVERE, "account update failed", e);
+            return AuthResult.fail(SYSTEM_ERROR);
+        }
+    }
+
     static String validate(String username, String password, String fullName) {
         if (username == null || username.isBlank()) return "Vui lòng nhập tên đăng nhập";
         if (password == null || password.isEmpty()) return "Vui lòng nhập mật khẩu";
@@ -90,8 +126,18 @@ public final class AccountService {
         String u = username.trim();
         if (u.length() < 3 || u.length() > 50) return "Tên đăng nhập phải có từ 3 đến 50 ký tự";
         if (!USERNAME_CHARS.matcher(u).matches()) return "Tên đăng nhập chỉ được chứa chữ cái, số và dấu gạch dưới";
-        if (password.length() < 6) return "Mật khẩu phải có ít nhất 6 ký tự";
+        String p = validatePassword(password, "Mật khẩu phải có ít nhất 6 ký tự");
+        return p != null ? p : validateFullName(fullName);
+    }
+
+    private static String validatePassword(String password, String tooShort) {
+        if (password == null || password.length() < 6) return tooShort;
         if (password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) return "Mật khẩu quá dài (tối đa 72 byte)";
+        return null;
+    }
+
+    private static String validateFullName(String fullName) {
+        if (fullName == null || fullName.isBlank()) return "Vui lòng nhập họ và tên";
         String f = fullName.trim();
         if (f.codePointCount(0, f.length()) > 100) return "Họ và tên tối đa 100 ký tự";
         return null;

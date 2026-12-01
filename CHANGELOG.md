@@ -27,12 +27,16 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Dataset `data/figures.json`: 147 rulers + 496 historical figures crawled from vi.wikipedia, Wikidata and Commons, with `data/crawl-report.md` (0 unresolved; CSV/Wikidata disagreements listed) ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
 
 ### Changed
+- Accounts: passwords are stored as BCrypt hashes (also on password change), registration rules per spec (username 3–50 `[a-zA-Z0-9_]`, full name 1–100, password 6 chars to 72 bytes), one message for any failed login, new session id on login, session cookie `HttpOnly; SameSite=Lax`, timeout from config ([#21](https://github.com/callmenguyen/ChatToExplore/issues/21)).
 - Crawler: ruler short info drops Han-script parentheticals; impossible Wikidata years (outside the timeline range or death before birth) are ignored and reported instead of aborting the crawl; an override's `wiki_url` is fetched; Wikimedia User-Agent names the project repository ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
 
 ### Removed
 - `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
+
+### Fixed
+- Vietnamese text sent from forms is stored correctly (requests are decoded as UTF-8) ([#21](https://github.com/callmenguyen/ChatToExplore/issues/21)).
 
 ### Security
 - The database password hardcoded in `DatabaseManager.java` is removed from the code; it remains in git history and must be treated as leaked (rotate it) ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).

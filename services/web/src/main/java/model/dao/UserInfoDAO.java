@@ -10,9 +10,7 @@ import java.sql.SQLException;
 
 public class UserInfoDAO {
 
-    private static final String SELECT_USER = "SELECT username, password_hash, full_name FROM users WHERE username = ?";
-    private static final String UPDATE_FULLNAME = "UPDATE users SET full_name = ? WHERE username = ?";
-    private static final String UPDATE_PASSWORD = "UPDATE users SET password_hash = ? WHERE username = ?";
+    private static final String SELECT_USER = "SELECT username, full_name FROM users WHERE username = ?";
 
     private final DatabaseManager dbManager;
 
@@ -30,7 +28,6 @@ public class UserInfoDAO {
                 if (rs.next()) {
                     User u = new User();
                     u.setUsername(rs.getString("username"));
-                    u.setPassword(rs.getString("password_hash"));
                     u.setFullName(rs.getString("full_name"));
                     return u;
                 }
@@ -41,32 +38,6 @@ public class UserInfoDAO {
         return null;
     }
 
-    public boolean updateFullName(String username, String fullName) {
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(UPDATE_FULLNAME)) {
 
-            stmt.setString(1, fullName != null ? fullName : "");
-            stmt.setString(2, username);
-            return stmt.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            System.err.println("Error in UserInfoDAO.updateFullName: " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean updatePassword(String username, String newPassword) {
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(UPDATE_PASSWORD)) {
-
-            stmt.setString(1, newPassword);
-            stmt.setString(2, username);
-            return stmt.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            System.err.println("Error in UserInfoDAO.updatePassword: " + e.getMessage());
-            return false;
-        }
-    }
 }
 

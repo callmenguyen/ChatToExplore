@@ -138,4 +138,33 @@ class AccountServiceTest {
         assertFalse(accounts.login("binh", "").success());
         assertFalse(accounts.login(null, null).success());
     }
+
+    @Test
+    void changePasswordVerifiesCurrentAndStoresANewBcryptHash() throws Exception {
+        assertTrue(accounts.register("cuong", "matkhau1", "Cường").success());
+        AuthResult wrong = accounts.changePassword("cuong", "sai-cu", "moi12345");
+        assertFalse(wrong.success());
+        assertEquals("Mật khẩu hiện tại không đúng", wrong.message());
+        assertEquals("Mật khẩu mới phải có ít nhất 6 ký tự", accounts.changePassword("cuong", "matkhau1", "123").message());
+        assertEquals("Mật khẩu quá dài (tối đa 72 byte)", accounts.changePassword("cuong", "matkhau1", "á".repeat(37)).message());
+        assertTrue(accounts.login("cuong", "matkhau1").success(), "failed changes keep the old password");
+
+        assertTrue(accounts.changePassword("cuong", "matkhau1", "moi12345").success());
+        String hash = stored("password_hash", "cuong");
+        assertTrue(hash.startsWith("$2") && ENCODER.matches("moi12345", hash));
+        assertFalse(accounts.login("cuong", "matkhau1").success());
+        assertTrue(accounts.login("cuong", "moi12345").success());
+    }
+
+    @Test
+    void updateFullNameValidatesAndKeepsVietnamese() throws Exception {
+        assertTrue(accounts.register("dung", "matkhau1", "Dũng").success());
+        assertEquals("Vui lòng nhập họ và tên", accounts.updateFullName("dung", "  ").message());
+        assertEquals("Họ và tên tối đa 100 ký tự", accounts.updateFullName("dung", "Ă".repeat(101)).message());
+        assertEquals("Dũng", stored("full_name", "dung"));
+        AuthResult ok = accounts.updateFullName("dung", " Nguyễn Văn Dũng ");
+        assertTrue(ok.success());
+        assertEquals("Nguyễn Văn Dũng", ok.fullName());
+        assertEquals("Nguyễn Văn Dũng", stored("full_name", "dung"));
+    }
 }

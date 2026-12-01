@@ -1,5 +1,9 @@
 package controller;
 
+import com.chattoexplore.web.auth.AccountService;
+import com.chattoexplore.web.auth.AuthResult;
+import com.chattoexplore.web.auth.AuthServlets;
+
 import model.bo.UserInfoBO;
 import model.bean.User;
 
@@ -17,8 +21,15 @@ public class UserInfoServlet extends HttpServlet {
 
     private UserInfoBO userInfoBO;
 
+    private AccountService accounts;
+
     public UserInfoServlet() {
         this.userInfoBO = new UserInfoBO();
+    }
+
+    @Override
+    public void init() throws ServletException {
+        accounts = AuthServlets.accounts(getServletContext());
     }
 
     @Override
@@ -52,17 +63,15 @@ public class UserInfoServlet extends HttpServlet {
         String action = request.getParameter("action");
 
         if ("updateInfo".equals(action)) {
-            String fullName = request.getParameter("fullName");
-            String result = userInfoBO.updateFullName(username, fullName);
-            out.print(result);
-            out.flush();
+            AuthResult result = accounts.updateFullName(username, request.getParameter("fullName"));
+            if (result.success()) {
+                session.setAttribute("fullName", result.fullName());
+            }
+            AuthServlets.write(response, result);
             return;
         } else if ("changePassword".equals(action)) {
-            String current = request.getParameter("currentPassword");
-            String next = request.getParameter("newPassword");
-            String result = userInfoBO.changePassword(username, current, next);
-            out.print(result);
-            out.flush();
+            AuthServlets.write(response, accounts.changePassword(username,
+                    request.getParameter("currentPassword"), request.getParameter("newPassword")));
             return;
         }
 
