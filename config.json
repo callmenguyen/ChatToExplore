@@ -11,8 +11,15 @@
     },
     "chatService": {
       "host": "localhost",
-      "port": 8888
+      "port": 7100,
+      "timeoutSeconds": 600
     },
+    "chat": {
+      "displayTurns": 50
+    },
+    "allowedOrigins": [
+      "http://localhost:8080"
+    ],
     "redis": {
       "host": "localhost",
       "port": 6379,

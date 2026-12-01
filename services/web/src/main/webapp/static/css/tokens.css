@@ -72,5 +72,8 @@
   --detail-width: clamp(380px, 40vw, 720px); /* FigureDetail §2: ~40% of the screen on desktop */
   --detail-image-max: 420px;
   --prose-max: 72ch; /* DESIGN.md: detail pane line length */
+  --chat-width: 400px;
+  --chat-height: min(640px, calc(100vh - var(--nav-height) - 2 * var(--space-lg)));
+  --shadow-panel: 0 8px 28px rgba(24, 23, 21, 0.18);
   --breakpoint-mobile: 768px; /* documentation only: media queries cannot read variables */
 }

@@ -13,7 +13,8 @@ export COMPOSE_PROJECT_NAME="cte-secrets-test-$$"
 export COMPOSE_DISABLE_ENV_FILE=1   # prove that nothing comes from .env
 P="$COMPOSE_PROJECT_NAME"
 
-# test double for the owner's LLM server: asks for search_figures once, then answers with the observation it got
+# test double for the owner's LLM server: search_figures → scroll_to (first hit) → Final Answer quoting the question
+# and the search observation (the question is echoed so a browser check can see HTML in an answer stay inert, CH-16)
 cat >"$work/fake_llm.py" <<'PY'
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -21,11 +22,15 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 class H(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        last = body["messages"][-1]["content"]
-        if last.startswith("Observation:"):
-            out = "Thought: xong\nFinal Answer: " + last[len("Observation:"):].strip()[:3000]
-        else:
+        users = [m["content"] for m in body["messages"] if m["role"] == "user"]
+        observations = [u[len("Observation:"):].strip() for u in users if u.startswith("Observation:")]
+        question = [u for u in users if not u.startswith("Observation:")][-1]
+        if not observations:
             out = 'Thought: t\nAction: search_figures\nAction Input: {"query": "vị tướng ba lần đánh thắng quân Nguyên Mông"}'
+        elif len(observations) == 1 and observations[0].startswith('{"results":[{'):
+            out = 'Thought: t\nAction: scroll_to\nAction Input: {"id": %d}' % json.loads(observations[0])["results"][0]["id"]
+        else:
+            out = "Thought: xong\nFinal Answer: Bạn hỏi: " + question + "\n\n" + observations[0][:3000]
         data = json.dumps({"choices": [{"message": {"role": "assistant", "content": out}}]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -133,6 +138,7 @@ out="$(ask "Vị tướng nào ba lần đánh thắng quân Nguyên?" 2>&1 || t
 echo "$out" | cut -c1-200
 check "CH-05 ReAct loop over MySQL (chat_ro) + bge-m3 finds Trần Hưng Đạo without the name" \
   bash -c 'grep -q "\"Đang tìm trong dữ liệu…\"" <<<"$1" && grep "\"CHAT_DONE\"" <<<"$1" | grep -q "Trần Hưng Đạo"' _ "$out"
+check "CH-03 scroll_to for the card found in the same answer" grep -q '"event": "action", "figureId": 198' <<<"$out"
 check "CH-05 semantic part ran (no keyword-only note)" bash -c '! grep -q "Chỉ tìm theo từ khoá" <<<"$1"' _ "$out"
 
 docker compose restart web secret-registry-service >/dev/null 2>&1

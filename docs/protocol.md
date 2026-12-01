@@ -81,3 +81,24 @@ A server never crashes or stops accepting connections because of a bad frame.
 ## 5. Debugging
 
 `uv run --package cte-protocol cte-dump <file|->` decodes a captured byte stream into one JSON line per frame.
+
+## 6. Browser ↔ web: WebSocket `/ws/chat`
+
+Not CTE1: JSON text messages between the chat panel and `web` (ChatAgent §3.1, §5).
+
+- **Handshake:** the `Origin` header must be one of `web.allowedOrigins` (else HTTP 403, PF-08); without a logged-in
+  session the socket is accepted and closed at once with code **4401** (CH-02).
+- **Browser → web:** `{type: "ask", text: str}`. Anything else → `error` `bad_request`. A second `ask` on the same
+  socket before the answer → `error` `in_flight` (chat-service also enforces one request per user).
+- **web → browser:**
+
+| `type` | Fields | From |
+|---|---|---|
+| `history` | `messages: [{role: "user"\|"assistant", content}]` — the last `web.chat.displayTurns` turns of this user | sent once after the handshake |
+| `status` | `text` | `CHAT_EVENT` status |
+| `action` | `action: "scroll_to"`, `figureId`, `anchorYear: int\|null` | `CHAT_EVENT` action |
+| `answer` | `markdown`, `sources: [{title, url}]` | `CHAT_DONE`; the turn is then saved to `chat_messages` |
+| `busy` | — | `ERROR busy` |
+| `error` | `code`, `message` | any other `ERROR`, or chat-service unreachable (`unavailable`) |
+
+Only an `answer` is saved (question + answer in one transaction; web sources appended as a "Nguồn:" list).

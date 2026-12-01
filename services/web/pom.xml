@@ -79,6 +79,21 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- CTE1 client for chat-service (ADR 0004) -->
+        <dependency>
+            <groupId>com.chattoexplore</groupId>
+            <artifactId>protocol-java</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- WebSocket JSR-356, provided by Tomcat 9 (ADR 0010) -->
+        <dependency>
+            <groupId>javax.websocket</groupId>
+            <artifactId>javax.websocket-api</artifactId>
+            <version>1.1</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Connection pool -->
         <dependency>
             <groupId>com.zaxxer</groupId>
@@ -129,6 +144,19 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
             <version>2.0.20</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- WebSocket handshake tests on a real embedded Tomcat 9 (same container as production) -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>9.0.124</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-websocket</artifactId>
+            <version>9.0.124</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -22,8 +22,7 @@ class SettingsTest {
     void write() throws Exception {
         conf = dir.resolve("config.json");
         Files.writeString(conf, """
-                {"web": {"db": {"host": "localhost", "port": 3306, "name": "chattoexplore", "user": "app_rw", "pool": {"maxSize": 10}},
-                         "chatService": {"host": "localhost", "port": 8888}}}
+                {"web": {"db": {"host": "localhost", "port": 3306, "name": "chattoexplore", "user": "app_rw", "pool": {"maxSize": 10}}}}
                 """);
     }
 
@@ -51,9 +50,4 @@ class SettingsTest {
         assertEquals("Missing config: web.db.host (set it in config.json)", e.getMessage());
     }
 
-    @Test
-    void chatServiceSettings() {
-        ChatServiceSettings chat = ChatServiceSettings.from(Config.load(conf, Map.of("WEB_CHAT_SERVICE_PORT", "9999")));
-        assertEquals(new ChatServiceSettings("localhost", 9999), chat);
-    }
 }

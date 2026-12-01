@@ -13,8 +13,10 @@
     <link rel="stylesheet" href="static/css/fonts.css">
     <link rel="stylesheet" href="static/css/app.css">
     <script type="module" src="static/js/main.js"></script>
+    <script type="module" src="static/js/chat.js"></script>
 </head>
-<body data-context-path="${pageContext.request.contextPath}" data-chunk-size="${applicationScope.timelineChunkSize}">
+<body data-context-path="${pageContext.request.contextPath}" data-chunk-size="${applicationScope.timelineChunkSize}"
+      data-logged-in="${not empty sessionScope.username}">
     <header class="topnav">
         <button type="button" class="btn sidebar-toggle" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="false">
             Chưa rõ thời điểm
@@ -68,5 +70,36 @@
         </aside>
     </div>
     <p class="visually-hidden" id="locked-note">Tính năng đang tạm khóa</p>
+
+    <%-- Chat (ChatAgent §2): the WebSocket opens only for a logged-in user (CH-01) --%>
+    <button type="button" class="btn btn--primary chat-launcher" id="chat-launcher" aria-controls="chat-panel" aria-expanded="false">
+        Hỏi về lịch sử
+    </button>
+    <section class="chat" id="chat-panel" aria-labelledby="chat-title" hidden>
+        <header class="chat__head">
+            <h2 class="chat__title" id="chat-title">Hỏi về lịch sử</h2>
+            <button type="button" class="chat__close" id="chat-close" aria-label="Đóng khung trò chuyện">×</button>
+        </header>
+        <c:choose>
+            <c:when test="${not empty sessionScope.username}">
+                <ol class="chat__log" id="chat-log" aria-label="Cuộc trò chuyện"></ol>
+                <p class="chat__status" id="chat-status" role="status"></p>
+                <button type="button" class="btn chat__retry" id="chat-retry" hidden>Mất kết nối. Kết nối lại</button>
+                <form class="chat__form" id="chat-form">
+                    <label class="visually-hidden" for="chat-input">Câu hỏi</label>
+                    <textarea class="chat__input" id="chat-input" rows="2" maxlength="${applicationScope.chatMaxQuestionChars}"
+                              placeholder="Nhập câu hỏi…" disabled></textarea>
+                    <button type="submit" class="btn btn--primary" disabled>Gửi</button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <div class="chat__login">
+                    <p>Đăng nhập để trò chuyện</p>
+                    <a class="btn btn--primary" href="login.jsp">Đăng nhập</a>
+                    <a class="topnav__link" href="login.jsp#register">Đăng ký</a>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </body>
 </html>

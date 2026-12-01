@@ -26,8 +26,11 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.db.name` | string | web | database (schema) name |
 | `web.db.user` | string | web | MySQL user for web: `app_rw` (ADR 0011) |
 | `web.db.pool.maxSize` | int | web | HikariCP maximum pool size |
-| `web.chatService.host` | string | web | chat backend host (chat-service from #27) |
-| `web.chatService.port` | int | web | chat backend port |
+| `web.chatService.host` | string | web | chat-service host |
+| `web.chatService.port` | int | web | chat-service CTE1 port (same value as `chat.port`) |
+| `web.chatService.timeoutSeconds` | float | web | read timeout while waiting for the next chat frame (covers queue wait + one LLM step) |
+| `web.chat.displayTurns` | int | web | turns shown when the chat panel opens (`history` event) |
+| `web.allowedOrigins` | list | web | `Origin` values accepted on the `/ws/chat` handshake (Platform §4) |
 | `crawler.userAgent` | string | crawler | User-Agent sent to Wikimedia APIs (their policy asks for contact info) |
 | `crawler.cacheDir` | path | crawler | on-disk HTTP cache (relative to the directory of `config.json`) |
 | `crawler.requestIntervalSeconds` | float | crawler | minimum gap between HTTP requests (0.2 = at most 5 req/s) |
@@ -46,8 +49,8 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `chat.port` | int | chat-service, web | CTE1 port of chat-service |
 | `chat.queueCapacity` | int | chat-service | chat requests that may wait for the single worker (full → `busy`) |
 | `chat.maxSteps` | int | chat-service | tool calls allowed per question (more → `agent_failed`) |
-| `chat.historyTurns` | int | chat-service | earlier question/answer pairs passed to the LLM |
-| `chat.maxQuestionChars` | int | chat-service | longest accepted question (longer → `bad_request`) |
+| `chat.historyTurns` | int | chat-service, web | earlier question/answer pairs passed to the LLM |
+| `chat.maxQuestionChars` | int | chat-service, web | longest accepted question (longer → `bad_request`) |
 | `chat.searchTopK` | int | chat-service | figures returned by `search_figures` |
 | `chat.searchCandidates` | int | chat-service | keyword and semantic candidates merged by RRF |
 | `chat.rrfK` | int | chat-service | RRF constant k (ADR 0006) |
