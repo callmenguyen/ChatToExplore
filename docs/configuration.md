@@ -42,6 +42,14 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `embedding.batchSize` | int | embedding-service | batch size passed to `model.encode` |
 | `embedding.maxTexts` | int | embedding-service | maximum number of texts per `EMBED_REQ` |
 | `embedding.device` | string | embedding-service | PyTorch device (e.g. `cpu`, `cuda`, `mps`) |
+| `seeder.figuresFile` | path | seeder | dataset to load (relative to the directory of `config.json`) |
+| `seeder.db.host`, `seeder.db.port`, `seeder.db.name` | string/int/string | seeder | MySQL location |
+| `seeder.db.user` | string | seeder | MySQL user: `app_rw` |
+| `seeder.embedding.host`, `seeder.embedding.port` | string/int | seeder | embedding-service address |
+| `seeder.embedding.timeoutSeconds` | float | seeder | per-batch timeout (CPU bge-m3 is slow) |
+| `seeder.embedding.batchSize` | int | seeder | texts per `EMBED_REQ` (≤ `embedding.maxTexts`) |
+| `seeder.embedding.model`, `seeder.embedding.dim` | string/int | seeder | expected model and dimension; a mismatch stops the seed |
+| `seeder.embedding.maxChars` | int | seeder | characters of each figure's text that are embedded |
 
 ## Secrets (`.env`)
 
