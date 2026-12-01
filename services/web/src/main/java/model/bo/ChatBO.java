@@ -1,5 +1,7 @@
 package model.bo;
 
+import config.AppConfig;
+import config.ChatServiceSettings;
 import model.dao.ChatDAO;
 import model.dao.FlagDAO;
 import model.dto.ChatRequest;
@@ -24,14 +26,16 @@ import java.util.List;
  */
 public class ChatBO {
 
+    private static ChatServiceSettings chatService() {
+        return ChatServiceSettings.from(AppConfig.get());
+    }
+
     public interface AgentPrompt {
         String getPrompt(String context, String user_question);
     }
 
     private final FigureBO figureBO = FigureBO.getInstance();
     
-    private static final String TCP_HOST = "localhost";
-    private static final int TCP_PORT = 8888;
     private ChatDAO chatDAO;
     private FlagDAO flagDAO;
     private static final String DEFAULT_SYSTEM_PROMPT = 
@@ -310,7 +314,7 @@ public class ChatBO {
      * Gửi command "process" để đưa ChatRequest vào queue
      */
     private boolean sendProcessCommand(ChatRequest request) {
-        try (Socket socket = new Socket(TCP_HOST, TCP_PORT)) {
+        try (Socket socket = new Socket(chatService().host(), chatService().port())) {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             DataInputStream in = new DataInputStream(socket.getInputStream());
             
@@ -342,7 +346,7 @@ public class ChatBO {
      * Gửi command "load" để lấy kết quả
      */
     private ChatResult sendLoadCommand(String username, String userMessage) {
-        try (Socket socket = new Socket(TCP_HOST, TCP_PORT)) {
+        try (Socket socket = new Socket(chatService().host(), chatService().port())) {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             DataInputStream in = new DataInputStream(socket.getInputStream());
             

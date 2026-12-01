@@ -34,3 +34,8 @@ Mẫu một mục:
 - **Request:** "Work freely until done without asking for review; ask only for trade-offs and critical ADRs." Continue the backlog.
 - **Decisions:** CTE1 spec written by Claude (27-byte header, canonical MessagePack with sorted keys so Java and Python are byte-identical, error codes incl. `truncated`/`timeout`/`unavailable`); shared hex vectors generated once and locked; implementation delegated to agy with Claude-written acceptance tests (Java + Python); CI runs pytest for every workspace member with tests.
 - **Result:** PR for #12.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #11`
+- **Request:** continue the backlog autonomously (same standing approval as #12).
+- **Decisions:** loaders read only `config.json` + process environment (Compose `env_file` / `set -a; . ./.env` locally), no `.env` parsing in code; config path comes from the required `CONFIG_FILE` variable; env name = key path in UPPER_SNAKE (`web.chatService.port` → `WEB_CHAT_SERVICE_PORT`); web validates every key in a `@WebListener` at startup and exits 1 on a missing one; runtime schema creation removed from `DatabaseManager` (Flyway owns the schema, #15); libraries delegated to agy against Claude's locked acceptance tests, web integration done by Claude.
+- **Result:** PR for #11.

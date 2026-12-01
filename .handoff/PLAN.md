@@ -12,6 +12,7 @@ Fixed by ADRs in `docs/decisions/` (summary in `CLAUDE.md`). agy must not change
 |---|------|-------|-------------|-------------|--------|
 | 00 | Restructure repo (git moves, cross-module) | #10 | claude (not delegable: cross-module + git) | claude | passed (PR #28) |
 | 02 | CTE1 protocol libraries (Java + Python) | #12 | agy | claude | passed |
+| 03 | Config loader libraries (Java + Python) | #11 | agy | claude | passed |
 
 ## Report template (for agy)
 ### What I did

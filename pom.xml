@@ -13,6 +13,7 @@
 
     <modules>
         <module>libs/protocol-java</module>
+        <module>libs/config-java</module>
         <module>services/web</module>
         <!-- services/chat-service is added by #26 -->
     </modules>

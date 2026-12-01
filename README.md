@@ -50,8 +50,8 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
   ```bash
   uv sync --frozen --all-packages
   ```
-- **Cơ sở dữ liệu (MySQL)**:
-  Thực thi file `database.sql` ở thư mục gốc để khởi tạo schema cho DB. Nhớ cập nhật cấu hình thông tin kết nối trong `services/web/src/main/java/config/DatabaseManager.java`.
+- **Cấu hình**: giá trị không bí mật nằm trong `config.json`, bí mật nằm trong `.env` (xem `.env.example`). Chi tiết và danh sách khoá: [`docs/configuration.md`](docs/configuration.md). Thiếu khoá nào thì service dừng ngay khi khởi động và in tên khoá.
+- **Cơ sở dữ liệu (MySQL 8.4)**: schema do Flyway quản lý (`db/migrations/`); web không tự tạo bảng.
 
 - **Tải Model LLM**:
   Tải model [gemma-3-4b-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/blob/main/gemma-3-4b-it-Q4_0.gguf) và đưa vào thư mục `legacy/chat_executor/models/`. Cấu hình file `.env` chứa API Key nếu có yêu cầu.
@@ -76,6 +76,8 @@ cd legacy/chat_executor/
 **Bước 3: Khởi chạy Web Server**
 Trở lại thư mục root của dự án, sử dụng Maven Cargo Plugin nhúng Tomcat 9:
 ```bash
+set -a && . ./.env && set +a          # nạp bí mật (DB_APP_RW_PASSWORD, …)
+export CONFIG_FILE="$PWD/config.json"
 mvn -B install -DskipTests && mvn -pl services/web initialize cargo:run
 ```
 *(Lệnh `initialize` sẽ giúp tạo tự động các thư mục ảnh tĩnh bị thiếu)*.

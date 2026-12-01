@@ -1,0 +1,17 @@
+{
+  "web": {
+    "db": {
+      "host": "localhost",
+      "port": 3306,
+      "name": "chattoexplore",
+      "user": "app_rw",
+      "pool": {
+        "maxSize": 10
+      }
+    },
+    "chatService": {
+      "host": "localhost",
+      "port": 8888
+    }
+  }
+}
