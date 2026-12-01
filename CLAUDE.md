@@ -23,7 +23,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 
 ## Layout (ADR 0003)
 
-- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs.
+- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors both must match.
 - `legacy/chat_executor/` — old local-LLM executor, outside the build graph until #26 replaces it.
 - `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
@@ -34,7 +34,8 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 mvn -B verify                                       # all Java modules (root aggregator) — build + tests
 mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
-uv run --package <name> pytest                      # Python tests per package (once packages have tests)
+uv run --package <name> pytest                      # Python tests per package (run from the package dir)
+uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 byte stream
 # JS pure modules (once added): node --test
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
 ```
