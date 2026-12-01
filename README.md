@@ -50,7 +50,7 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
   ```bash
   uv sync --frozen --all-packages
   ```
-- **Cấu hình**: giá trị không bí mật nằm trong `config.json`, bí mật nằm trong `.env` (xem `.env.example`). Chi tiết và danh sách khoá: [`docs/configuration.md`](docs/configuration.md). Thiếu khoá nào thì service dừng ngay khi khởi động và in tên khoá.
+- **Cấu hình**: giá trị không bí mật nằm trong `config.json`; mọi bí mật nằm trong **secret-registry-service**, không còn file `.env` ([ADR 0018](docs/decisions/0018-secret-registry-service.md)). Chi tiết và danh sách khoá: [`docs/configuration.md`](docs/configuration.md). Thiếu khoá nào thì service dừng ngay khi khởi động và in tên khoá.
 - **Cơ sở dữ liệu (MySQL 8.4)**: schema do Flyway quản lý (`db/migrations/`); web không tự tạo bảng.
 
 - **Tải Model LLM**:
@@ -59,15 +59,16 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
 ### 2. Chạy bằng Docker Compose (khuyến nghị)
 
 ```bash
-scripts/setup-env.sh                  # tạo .env: mật khẩu ngẫu nhiên + hỏi khoá LLM/Gemini (Enter để bỏ qua)
-docker compose up --build -d --wait   # mysql → migrate → embedding-service → seeder → web
+docker compose up --build -d --wait   # secret-registry → mysql → migrate → embedding-service → seeder → web
 open http://localhost:8080/
+scripts/registry.sh set LLM_BASE_URL  # khi cần chat: đặt URL/khoá LLM, khoá Gemini (nhập ẩn, không cần restart)
+scripts/registry.sh show              # xem khoá nào đã có giá trị (bí mật chỉ hiện "set")
 ```
+- Không cần chuẩn bị `.env`: lần `up` đầu tiên, `secret-registry-init` tự sinh mật khẩu MySQL/Redis và lưu mã hoá trong volume. URL và khoá LLM/Gemini không có giá trị mặc định; service nào cần mà chưa có sẽ dừng và in rõ tên khoá cùng lệnh `scripts/registry.sh set …`.
 - Lần đầu: embedding-service tải model bge-m3 (~2 GB, lưu trong volume `hf-cache`). Seeder dùng lại vector đã tính sẵn trong `data/figure-embeddings.json` ([ADR 0017](docs/decisions/0017-precomputed-embeddings.md)), nên chỉ mất vài giây; chỉ nhân vật mới hoặc đã sửa mới phải tính bằng bge-m3. Các lần sau seeder thấy dataset không đổi và thoát ngay.
 - Đổi dataset (`data/figures.json`): seed lại, rồi `docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/figure-embeddings.json` và commit file vector mới.
 - Chỉ `web` mở cổng (8080); các service khác chỉ nằm trong mạng nội bộ của Compose.
-- Thiếu khoá trong `.env` → `docker compose` dừng và in tên khoá.
-- Xoá dữ liệu để seed lại từ đầu: `docker compose down -v` (xoá cả MySQL và cache model).
+- Xoá dữ liệu để seed lại từ đầu: `docker compose down -v` (xoá cả MySQL, cache model **và toàn bộ bí mật**; lần `up` sau sinh mật khẩu mới).
 
 ### 3. Chạy từng phần khi phát triển
 
@@ -89,7 +90,7 @@ cd legacy/chat_executor/
 **Bước 3: Khởi chạy Web Server**
 Trở lại thư mục root của dự án, sử dụng Maven Cargo Plugin nhúng Tomcat 9:
 ```bash
-set -a && . ./.env && set +a          # nạp bí mật (DB_APP_RW_PASSWORD, …)
+export DB_APP_RW_PASSWORD=… REDIS_PASSWORD=…   # chạy ngoài Docker: tự đặt bí mật cho shell này
 export CONFIG_FILE="$PWD/config.json"
 mvn -B install -DskipTests && mvn -pl services/web initialize cargo:run
 ```

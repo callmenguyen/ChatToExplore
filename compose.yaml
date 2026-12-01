@@ -1,48 +1,130 @@
-# ChatToExplore stack (Platform §2, §3.1). Usage: fill .env (see docs/configuration.md), then `docker compose up --build`.
+# ChatToExplore stack (Platform §2, §3.1). Usage: `docker compose up --build` — no .env needed.
 # Non-secret settings come from config.json (mounted read-only); the environment entries below only point
-# services at each other inside the Compose network. Secrets come from .env; a missing one stops `compose up`.
+# services at each other inside the Compose network. Every secret lives in secret-registry-service (ADR 0018):
+# secret-registry-init generates the passwords on first start, and each service fetches the secrets it may read
+# through `secret-env` before its process starts. A missing or refused secret stops that service with one
+# clear line in its log. Set LLM/Gemini values with scripts/registry.sh.
 
 x-config: &config
   CONFIG_FILE: /app/config.json
+  SECRET_REGISTRY_HOST: secret-registry-service
+
+x-secret-env-build: &secret-env-build
+  context: .
+  dockerfile: docker/with-secret-env.Dockerfile
+  additional_contexts:
+    secret-registry: service:secret-registry-service
+
+x-needs-secrets: &needs-secrets
+  secret-registry-service:
+    condition: service_healthy
 
 services:
-  mysql:
-    image: mysql:8.4
-    # FULLTEXT must index 1–2 letter Vietnamese syllables (ADR 0006)
-    command: ["--innodb-ft-min-token-size=1"]
+  secret-registry-init:
+    build: &registry-build
+      context: .
+      dockerfile: services/secret-registry-service/Dockerfile
+    command: ["init"]
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      <<: *config
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - secret-registry-data:/data
+      - secret-registry-key:/key
+    network_mode: none
+    read_only: true
+    restart: "no"
+
+  secret-registry-service:
+    build: *registry-build
+    command: ["serve"]
+    environment:
+      <<: *config
+      SECRET_REGISTRY_HOST: 0.0.0.0
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - secret-registry-data:/data:ro    # the server can never change a secret
+      - secret-registry-key:/key:ro
+    read_only: true
+    depends_on:
+      secret-registry-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "secret-registry", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Writes only through scripts/registry.sh (`docker compose run --rm -T secret-registry-admin ...`); never started by `up`.
+  secret-registry-admin:
+    build: *registry-build
+    profiles: ["admin"]
+    environment:
+      <<: *config
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - secret-registry-data:/data
+      - secret-registry-key:/key
+    network_mode: none
+    read_only: true
+
+  mysql:
+    build:
+      <<: *secret-env-build
+      args:
+        BASE: mysql:8.4
+    entrypoint: ["secret-env", "MYSQL_ROOT_PASSWORD", "--", "docker-entrypoint.sh"]
+    # FULLTEXT must index 1–2 letter Vietnamese syllables (ADR 0006)
+    command: ["mysqld", "--innodb-ft-min-token-size=1"]
+    environment:
+      <<: *config
       MYSQL_DATABASE: chattoexplore
     volumes:
+      - ./config.json:/app/config.json:ro
       - mysql-data:/var/lib/mysql
+    depends_on: *needs-secrets
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      # liveness only: mysqladmin ping exits 0 even on "access denied", so no password is needed here
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 30s
 
   redis:
-    image: redis:7
+    build:
+      <<: *secret-env-build
+      args:
+        BASE: redis:7
+    entrypoint: ["secret-env", "REDIS_PASSWORD", "--", "docker-entrypoint.sh"]
     command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      <<: *config
+    volumes:
+      - ./config.json:/app/config.json:ro
+    depends_on: *needs-secrets
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      # liveness only: a server that answers NOAUTH is up
+      test: ["CMD-SHELL", "redis-cli ping | grep -qE 'PONG|NOAUTH'"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   migrate:
-    image: flyway/flyway:11
+    build:
+      <<: *secret-env-build
+      args:
+        BASE: flyway/flyway:11
+    entrypoint: ["secret-env", "FLYWAY_PASSWORD=MYSQL_ROOT_PASSWORD",
+                 "FLYWAY_PLACEHOLDERS_APP_RW_PASSWORD=DB_APP_RW_PASSWORD",
+                 "FLYWAY_PLACEHOLDERS_CHAT_RO_PASSWORD=DB_CHAT_RO_PASSWORD", "--", "flyway"]
     command: ["migrate"]
     environment:
+      <<: *config
       FLYWAY_URL: jdbc:mysql://mysql:3306/chattoexplore?allowPublicKeyRetrieval=true
       FLYWAY_USER: root
-      FLYWAY_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
-      FLYWAY_PLACEHOLDERS_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
-      FLYWAY_PLACEHOLDERS_CHAT_RO_PASSWORD: ${DB_CHAT_RO_PASSWORD:?set DB_CHAT_RO_PASSWORD in .env}
     volumes:
+      - ./config.json:/app/config.json:ro
       - ./db/migrations:/flyway/sql:ro
     depends_on:
       mysql:
@@ -54,6 +136,8 @@ services:
       dockerfile: docker/python.Dockerfile
       args:
         PACKAGE: embedding-service
+      additional_contexts:
+        secret-registry: service:secret-registry-service
     command: ["embedding-service"]
     environment:
       <<: *config
@@ -74,12 +158,14 @@ services:
       dockerfile: docker/python.Dockerfile
       args:
         PACKAGE: seeder
+      additional_contexts:
+        secret-registry: service:secret-registry-service
+    entrypoint: ["secret-env", "DB_APP_RW_PASSWORD", "--"]
     command: ["seed"]
     environment:
       <<: *config
       SEEDER_DB_HOST: mysql
       SEEDER_EMBEDDING_HOST: embedding-service
-      DB_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
     volumes:
       - ./config.json:/app/config.json:ro
       - ./data:/app/data:ro
@@ -94,13 +180,13 @@ services:
     build:
       context: .
       dockerfile: services/web/Dockerfile
+      additional_contexts:
+        secret-registry: service:secret-registry-service
     environment:
       <<: *config
       WEB_DB_HOST: mysql
       WEB_REDIS_HOST: redis
       WEB_CHAT_SERVICE_HOST: chat-service
-      DB_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
     volumes:
       - ./config.json:/app/config.json:ro
     ports:
@@ -120,3 +206,5 @@ services:
 volumes:
   mysql-data:
   hf-cache:
+  secret-registry-data:   # encrypted secrets file
+  secret-registry-key:    # master key, kept apart from the data it unlocks

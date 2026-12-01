@@ -1,8 +1,10 @@
 # ChatToExplore inter-service protocol (CTE1)
 
 Status: normative for every internal TCP connection (`web` ↔ `chat-service`, `chat-service` ↔ `search-service`,
-`chat-service`/`seeder` ↔ `embedding-service`). Decision: [ADR 0004](decisions/0004-binary-tcp-protocol.md).
-Reference codecs: `libs/protocol-java`, `libs/protocol-py`. Shared test vectors: `libs/protocol-test-vectors/vectors.json`.
+`chat-service`/`seeder` ↔ `embedding-service`, every service → `secret-registry-service`).
+Decision: [ADR 0004](decisions/0004-binary-tcp-protocol.md).
+Reference codecs: `libs/protocol-java`, `libs/protocol-py`, `libs/protocol-go`. Shared test vectors:
+`libs/protocol-test-vectors/vectors.json`.
 
 ## 1. Frame
 
@@ -21,7 +23,7 @@ All integers are big-endian. One frame = a fixed 27-byte header followed by the 
 - `maxPayload` comes from each service's config (`protocol.maxPayloadBytes`); there is no built-in default.
 - **Canonical encoding:** encoders write map keys sorted by their UTF-8 bytes (recursively) and use the
   smallest MessagePack representation for integers and strings; byte arrays use the `bin` family.
-  Both reference codecs produce identical bytes for the same frame (checked by the shared vectors).
+  All reference codecs produce identical bytes for the same frame (checked by the shared vectors).
 - An empty payload is the empty map (`0x80`, length 1); length 0 is invalid.
 
 ## 2. Message types
@@ -38,12 +40,14 @@ All integers are big-endian. One frame = a fixed 27-byte header followed by the 
 | `0x21` | `SEARCH_RES` | search → chat | `{text: str, sources: [{title: str, url: str}]}` |
 | `0x30` | `EMBED_REQ` | → embedding | `{texts: [str]}` |
 | `0x31` | `EMBED_RES` | embedding → | `{dim: int, model: str, vectors: [bin]}` — each vector is `dim` little-endian float32, L2-normalized |
+| `0x40` | `REGISTRY_GET` | → secret-registry | `{key: str}` — a key from `config.json` `secretRegistry.keys` |
+| `0x41` | `REGISTRY_VALUE` | secret-registry → | `{key: str, value: str\|nil, updatedAt: str\|nil}` — nil when never set; `updatedAt` is UTC ISO-8601 |
 
 Every reply carries the request id of the request it answers.
 
 ## 3. Flows
 
-- **Request/response** (`PING`, `SEARCH_REQ`, `EMBED_REQ`): client connects, sends one request, reads one reply
+- **Request/response** (`PING`, `SEARCH_REQ`, `EMBED_REQ`, `REGISTRY_GET`): client connects, sends one request, reads one reply
   (`PONG`/`*_RES` or `ERROR`), closes. A connection may carry several sequential requests.
 - **Chat stream:** `web` opens a connection per chat request and sends `CHAT_SUBMIT`; `chat-service` replies with
   zero or more `CHAT_EVENT` frames and ends with exactly one `CHAT_DONE` or `ERROR`, then closes.
@@ -62,10 +66,11 @@ Every reply carries the request id of the request it answers.
 | `unknown_type` | type not in §2 | closed |
 | `too_large` | payload length > `maxPayload` | closed (payload is not read) |
 | `bad_payload` | length 0, or payload is not a MessagePack map with string keys, or trailing bytes | closed |
-| `bad_request` | payload map misses a required field or has the wrong type | stays open |
+| `bad_request` | payload map misses a required field or has the wrong type, or names an unknown registry key | stays open |
+| `forbidden` | the peer is not one of the key's `readers` (secret-registry-service, ADR 0018) | stays open |
 | `busy` | chat queue full | closed after reply |
 | `in_flight` | user already has a pending chat request | closed after reply |
-| `unavailable` | an upstream (LLM, Gemini, model) failed or timed out | closed after reply |
+| `unavailable` | an upstream (LLM, Gemini, model) failed or timed out, or the secrets file cannot be decrypted | closed after reply |
 | `internal` | unexpected server error | closed after reply |
 | `truncated` | stream ended in the middle of a frame (reader-side only; nothing can be sent back) | already closed |
 

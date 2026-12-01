@@ -11,7 +11,9 @@ public enum MessageType {
     SEARCH_REQ(0x20),
     SEARCH_RES(0x21),
     EMBED_REQ(0x30),
-    EMBED_RES(0x31);
+    EMBED_RES(0x31),
+    REGISTRY_GET(0x40),
+    REGISTRY_VALUE(0x41);
 
     private final int code;
 

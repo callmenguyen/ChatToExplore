@@ -75,7 +75,7 @@ def test_pf03_missing_secret_names_env_file(conf_path):
     cfg = Config.load(conf_path, env={})
     with pytest.raises(ConfigError) as e:
         cfg.secret("LLM_API_KEY")
-    assert str(e.value) == "Missing config: LLM_API_KEY (set it in .env)"
+    assert str(e.value) == "Missing config: LLM_API_KEY (set it in secret-registry-service)"
 
 
 def test_secret_reads_env_only_and_rejects_blank(conf_path):

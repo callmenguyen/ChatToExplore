@@ -9,7 +9,8 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 ## Architecture (decided — do not reopen without asking the owner)
 
 - Servlet/JSP on Tomcat 9, Java 21 — [0002](docs/decisions/0002-runtime-servlet-tomcat-java21.md). **Spring Boot rejected** — [0014](docs/decisions/0014-rejected-spring-boot.md).
-- Services: `web`, `chat-service`, `search-service`, `embedding-service`, `seeder`, MySQL 8.4, Redis 7 — [0003](docs/decisions/0003-services-and-repo-layout.md).
+- Services: `web`, `chat-service`, `search-service`, `embedding-service`, `seeder`, `secret-registry-service` (Go), MySQL 8.4, Redis 7 — [0003](docs/decisions/0003-services-and-repo-layout.md), [0018](docs/decisions/0018-secret-registry-service.md).
+- Secrets: all of them live in `secret-registry-service` (encrypted file, passwords generated, LLM/Gemini unset until the owner sets them, per-key `readers`); services get them via `secret-env` over CTE1. **No `.env`** — [0018](docs/decisions/0018-secret-registry-service.md).
 - Inter-service: framed binary TCP + MessagePack payload, spec in `docs/protocol.md` — [0004](docs/decisions/0004-binary-tcp-protocol.md). **HTTP/gRPC between services rejected** — [0015](docs/decisions/0015-rejected-http-between-services.md).
 - chat-service keeps the `BlockingQueue` + single worker (intentional, "nostalgic" stack).
 - LLM: owner's OpenAI-compatible server, text ReAct, prompts as files in `services/chat-service/prompts/` — [0005](docs/decisions/0005-llm-access-and-react.md). No native tool calling; no vendor SDK.
@@ -23,7 +24,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 
 ## Layout (ADR 0003)
 
-- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors both must match; `libs/config-java`, `libs/config-py` — config loaders (`docs/configuration.md`).
+- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `services/secret-registry-service` is a Go module (uses `libs/protocol-go` via `replace`); `libs/protocol-java`, `libs/protocol-py`, `libs/protocol-go` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors all must match; `libs/config-java`, `libs/config-py` — config loaders (`docs/configuration.md`).
 - `legacy/chat_executor/` — old local-LLM executor, outside the build graph until #26 replaces it.
 - `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
@@ -32,8 +33,11 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 
 ```bash
 mvn -B verify                                       # all Java modules (root aggregator) — build + tests; db/ tests need Docker
-scripts/setup-env.sh                                # create/complete .env (random passwords; never overwrites)
-docker compose up --build -d --wait                 # whole stack (needs .env); only web publishes :8080
+docker compose up --build -d --wait                 # whole stack, no .env needed; only web publishes :8080
+scripts/registry.sh keys | show | set KEY           # owner: inspect/set secrets (values via stdin/hidden prompt)
+(cd libs/protocol-go && go vet ./... && go test -race ./...)                  # Go CTE1 codec
+(cd services/secret-registry-service && go vet ./... && go test -race ./...)  # secret registry + secret-env
+scripts/tests/secret-registry.test.sh               # e2e on a throwaway stack (local only; HF_CACHE_VOLUME=<vol> reuses the model)
 docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/figure-embeddings.json  # after a re-seed of a new dataset (ADR 0017)
 mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
@@ -50,7 +54,7 @@ Update this block in the same PR that changes the layout or adds a command.
 ## Conventions
 
 - Java: packages `com.chattoexplore.<service>`; Python: `snake_case`, `uv` per package. Match surrounding style.
-- **No default values in code**, not even ports or log levels. Non-secret config in `config.json`, secrets in `.env`; env overrides file. Missing key → one colored line naming key + file, exit 1, no stack trace — [0013](docs/decisions/0013-configuration.md).
+- **No default values in code**, not even ports or log levels. Non-secret config in `config.json`, secrets in `secret-registry-service` (`secretRegistry.keys`); env overrides file. Missing key → one colored line naming key + file, exit 1, no stack trace — [0013](docs/decisions/0013-configuration.md).
 - Never swallow exceptions to return placeholder data. Never log passwords, API keys, full prompts at INFO.
 - UI follows `DESIGN.md`; tokens live in `services/web/src/main/webapp/static/css/tokens.css`; no hardcoded colors or sizes elsewhere.
 - Every Markdown render goes through DOMPurify.
@@ -60,7 +64,7 @@ Update this block in the same PR that changes the layout or adds a command.
 
 - Migrations in `db/migrations/V<n>__<slug>.sql`, append-only; never edit an applied migration.
 - Schema changes to `figures`, `figure_embeddings`, `dataset_meta` must be checked against chat-service queries (shared read).
-- `.env*` files are blocked for the agent by the owner's permission settings; ask the owner to edit them.
+- `.env*` files are blocked for the agent by the owner's permission settings; the stack no longer uses them (ADR 0018). Never print or log a registry value; `scripts/registry.sh` is the only manual writer.
 - The DB password once committed in `DatabaseManager.java` is considered leaked; never reuse it.
 
 ## Fragile points (intentional — do not "fix")

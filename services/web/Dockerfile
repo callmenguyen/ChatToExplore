@@ -17,6 +17,9 @@ RUN rm -rf /usr/local/tomcat/webapps/* \
     && mkdir -p /home/app/FinalProject/images \
     && chown -R app:app /usr/local/tomcat /home/app
 COPY --from=build --chown=app:app /src/services/web/target/FinalProject.war /usr/local/tomcat/webapps/ROOT.war
+# secrets come from secret-registry-service at start (ADR 0018); compose passes the secret-registry context
+COPY --from=secret-registry /usr/local/bin/secret-env /usr/local/bin/secret-env
 USER app
 EXPOSE 8080
+ENTRYPOINT ["secret-env", "DB_APP_RW_PASSWORD", "REDIS_PASSWORD", "--"]
 CMD ["catalina.sh", "run"]

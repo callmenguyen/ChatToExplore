@@ -182,8 +182,8 @@ class Config:
         raise self._invalid(key, "string list", False, var_name)
 
     def secret(self, name: str) -> str:
-        """Read a secret from the environment only; never reads config.json."""
+        """Read a secret from the environment only (secret-env puts it there from secret-registry-service, ADR 0018)."""
         val = self._env.get(name)
         if val is None or val.strip() == "":
-            raise ConfigError(f"Missing config: {name} (set it in .env)", key=name, file=".env")
+            raise ConfigError(f"Missing config: {name} (set it in secret-registry-service)", key=name, file="secret-registry-service")
         return val

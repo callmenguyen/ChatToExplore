@@ -40,7 +40,7 @@ class SettingsTest {
     @Test
     void missingDbPasswordNamesEnvFile() {
         ConfigException e = assertThrows(ConfigException.class, () -> DbSettings.from(Config.load(conf, Map.of())));
-        assertEquals("Missing config: DB_APP_RW_PASSWORD (set it in .env)", e.getMessage());
+        assertEquals("Missing config: DB_APP_RW_PASSWORD (set it in secret-registry-service)", e.getMessage());
     }
 
     @Test
