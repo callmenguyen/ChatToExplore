@@ -21,6 +21,7 @@ class ChatSettingsTest {
         assertEquals("chat_ro", s.dbUser());
         assertEquals(CONFIG.getParent().resolve("services/chat-service/prompts"), s.promptsDir());
         assertEquals(Duration.ofSeconds(120), s.llmTimeout());
+        assertEquals("none", s.llmReasoningEffort());
         assertFalse(s.toString().contains("pw"));
         Prompts.load(s.promptsDir());
     }

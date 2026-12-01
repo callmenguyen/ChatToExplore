@@ -6,6 +6,7 @@ import { appendCards, renderUnknown } from './view.js';
 import { createDetailPane } from './detail.js';
 import { initialLayout } from './timeline-model.js';
 import { createTimelineFx } from './timeline-fx.js';
+import { createSearch } from './search.js';
 
 const body = document.body;
 const track = document.getElementById('track');
@@ -16,8 +17,9 @@ const unknownCount = document.getElementById('unknown-count');
 const sidebar = document.getElementById('sidebar');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const api = createApi(body.dataset.contextPath);
 const feed = new TimelineFeed({
-  api: createApi(body.dataset.contextPath),
+  api,
   cache: new VersionedCache(await openStore()),
   chunkSize: Number(body.dataset.chunkSize),
 });
@@ -187,6 +189,22 @@ unknownList.addEventListener('keydown', (e) => {
     e.preventDefault();
     openFigure(item.dataset.figureId, item);
   }
+});
+
+const searchToggle = document.getElementById('search-toggle');
+createSearch({
+  toggle: searchToggle,
+  panel: document.getElementById('search-panel'),
+  input: document.getElementById('search-input'),
+  list: document.getElementById('search-results'),
+  status: document.getElementById('search-status'),
+  search: (q) => api.search(q),
+  // a chosen result: bring its card into view (loading chunks up to it), then open its detail
+  onChoose: async (card) => {
+    await scrollToFigure(card.id, card.anchorYear);
+    const host = card.anchorYear === null || card.anchorYear === undefined ? unknownList : track;
+    openFigure(card.id, host.querySelector(`[data-figure-id="${card.id}"]`) ?? searchToggle);
+  },
 });
 
 window.chatToExplore = { scrollToFigure };

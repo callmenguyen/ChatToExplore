@@ -97,9 +97,10 @@
     }
   },
   "llm": {
-    "model": "gemma-3-4b-it",
+    "model": "qwen3.5:9b-q4_K_M",
     "temperature": 0.2,
     "maxTokens": 1024,
+    "reasoningEffort": "none",
     "timeoutSeconds": 120
   },
   "seeder": {
@@ -123,7 +124,9 @@
   },
   "timeline": {
     "chunkSize": 40,
-    "maxChunkSize": 100
+    "maxChunkSize": 100,
+    "searchMaxResults": 12,
+    "searchMaxQueryChars": 60
   },
   "cache": {
     "ttlSeconds": 3600,

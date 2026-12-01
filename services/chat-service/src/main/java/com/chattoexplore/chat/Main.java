@@ -50,7 +50,7 @@ public final class Main {
                 new EmbeddingClient(s.embeddingHost(), s.embeddingPort(), s.embeddingTimeout(), s.maxPayload(), s.embeddingModel()),
                 s.searchTopK(), s.searchCandidates(), s.rrfK(), s.figureDetailMaxChars());
         Agent agent = new Agent(prompts,
-                new OpenAiCompatibleLlm(registry, s.llmModel(), s.llmTemperature(), s.llmMaxTokens(), s.llmTimeout()),
+                new OpenAiCompatibleLlm(registry, s.llmModel(), s.llmTemperature(), s.llmMaxTokens(), s.llmReasoningEffort(), s.llmTimeout()),
                 figures, new SearchServiceClient(s.searchHost(), s.searchPort(), s.searchTimeout(), s.maxPayload()),
                 s.maxSteps(), s.ragMinScore());
         ChatService service = new ChatService(agent::run, s.queueCapacity(), s.historyTurns(), s.maxQuestionChars()).start();

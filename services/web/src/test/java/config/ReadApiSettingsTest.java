@@ -21,7 +21,7 @@ class ReadApiSettingsTest {
         Path conf = dir.resolve("config.json");
         Files.writeString(conf, """
                 {"web": {"redis": {"host": "localhost", "port": 6379, "timeoutMillis": 500, "pool": {"maxSize": 16}}},
-                 "timeline": {"chunkSize": 40, "maxChunkSize": 100},
+                 "timeline": {"chunkSize": 40, "maxChunkSize": 100, "searchMaxResults": 12, "searchMaxQueryChars": 60},
                  "cache": {"ttlSeconds": 3600, "versionTtlSeconds": 30}}
                 """);
         return Config.load(conf, env);
@@ -42,6 +42,6 @@ class ReadApiSettingsTest {
 
     @Test
     void apiSettings() throws Exception {
-        assertEquals(new ApiSettings(100, 3600, 30), ApiSettings.from(load(Map.of())));
+        assertEquals(new ApiSettings(100, 3600, 30, 12, 60), ApiSettings.from(load(Map.of())));
     }
 }

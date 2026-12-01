@@ -27,6 +27,48 @@ button { font: inherit; }
 .topnav__link { color: var(--color-ink); font-size: var(--text-button); font-weight: 500; text-decoration: none; }
 .topnav__link:hover { color: var(--color-primary); }
 .topnav__user { color: var(--color-muted); font-size: var(--text-button); }
+
+/* top-bar search (Timeline §3.4): a button, then a combobox panel under it */
+.search { position: relative; }
+.search__icon { width: var(--search-icon); height: var(--search-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.search__key {
+  font: 500 var(--text-caption) / 1 var(--font-ui); color: var(--color-muted);
+  padding: var(--space-xxs) var(--space-xs); border: 1px solid var(--color-hairline); border-radius: var(--radius-xs);
+}
+.search__panel {
+  position: absolute; top: calc(100% + var(--space-sm)); right: 0; z-index: 40;
+  width: var(--search-panel-width); padding: var(--space-sm);
+  background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+.search__input {
+  width: 100%; min-height: var(--control-height); padding: 0 var(--space-md);
+  font: var(--text-body-md) var(--font-ui); color: var(--color-ink);
+  background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-md);
+}
+.search__input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 0; border-color: var(--color-primary); }
+.search__results {
+  list-style: none; margin: var(--space-sm) 0 0; padding: 0;
+  max-height: var(--search-results-max); overflow-y: auto; overscroll-behavior: contain;
+}
+.search__option {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); cursor: pointer;
+}
+.search__option:hover, .search__option[aria-selected="true"] { background: var(--color-surface-soft); }
+.search__option[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--color-primary); }
+.search__thumb {
+  flex: none; width: var(--search-thumb); height: var(--search-thumb);
+  border-radius: 50%; object-fit: cover; background: var(--color-surface-cream-strong);
+}
+.search__option--ruler .search__thumb { box-shadow: 0 0 0 2px var(--color-ruler-gold); }
+.search__text { min-width: 0; }
+.search__name {
+  display: block; overflow-wrap: break-word;
+  font: 400 var(--text-title-sm) / var(--leading-title-sm) var(--font-display); color: var(--color-ink);
+}
+.search__meta { display: block; font-size: var(--text-caption); color: var(--color-muted); }
+.search__status { margin: var(--space-sm) var(--space-xs) 0; font-size: var(--text-body-sm); color: var(--color-muted); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
   min-height: var(--control-height); padding: 0 var(--space-md);
@@ -194,8 +236,9 @@ button { font: inherit; }
 .card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .card .portrait { width: calc(var(--card-figure-height) - 2 * var(--space-xxs) - 2px); height: calc(var(--card-figure-height) - 2 * var(--space-xxs) - 2px); }
 .card__name {
-  margin: 0; min-width: 0; font: 400 var(--text-body-sm) / var(--leading-title-sm) var(--font-display); color: var(--color-ink);
-  overflow-wrap: anywhere; /* the full name always shows; it wraps when the column is narrow */
+  margin: 0; font: 400 var(--text-body-sm) / var(--leading-title-sm) var(--font-display); color: var(--color-ink);
+  /* the full name always shows; it wraps between words when the column is narrow, never letter by letter */
+  overflow-wrap: break-word;
 }
 .card--ruler { min-height: var(--card-ruler-height); gap: var(--space-sm); padding-right: var(--space-lg); background: var(--color-ruler-surface); border-color: var(--color-ruler-gold); }
 .card--ruler.has-no-image { padding-left: var(--space-lg); }
@@ -309,7 +352,14 @@ button { font: inherit; }
 @media (max-width: 768px) {
   :root { --year-column: 64px; --reign-lane-width: 6px; }
   .sidebar-toggle { display: inline-flex; }
-  .topnav { padding: 0 var(--space-md); gap: var(--space-sm); }
+  /* 360 px must fit: toggle, brand, search icon and sign-in on one row; the nav sits above the sidebar and detail
+     sheets (they start below it) so the search panel can open over them */
+  .topnav { padding: 0 var(--space-sm); gap: var(--space-xs); z-index: 45; }
+  .topnav__brand { font-size: var(--text-title-sm); }
+  .topnav > .btn { padding: 0 var(--space-xs); white-space: nowrap; }
+  .topnav > .sidebar-toggle {
+    padding: 0 var(--space-xs); font-size: var(--text-caption); line-height: var(--leading-title-sm); text-align: center; white-space: normal;
+  }
   .topnav__user { display: none; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
@@ -324,6 +374,9 @@ button { font: inherit; }
   .detail { position: fixed; inset: var(--nav-height) 0 0 0; z-index: 40; height: auto; border-left: 0; }
   .detail__body { padding: var(--space-md); }
   .topnav .locked { display: none; }
+  .search__label, .search__key { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .search__toggle { padding: 0 var(--space-xs); }
+  .search__panel { position: fixed; top: calc(var(--nav-height) + var(--space-xs)); left: var(--space-sm); right: var(--space-sm); width: auto; }
 }
 
 /* chat panel (ChatAgent §2); dark surface only for its header (DESIGN.md customizations) */

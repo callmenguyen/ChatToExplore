@@ -3,6 +3,7 @@ package com.chattoexplore.web.figures;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.SQLException;
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -47,6 +48,9 @@ public final class FiguresApi {
             if ("/figures".equals(path)) {
                 return chunk(query);
             }
+            if ("/figures/search".equals(path)) {
+                return search(query.get("q"));
+            }
             if ("/figures/unknown".equals(path)) {
                 return ok(cached("figures:v" + currentVersion() + ":unknown", () -> json(Map.of("items", repository.unknown()))));
             }
@@ -81,6 +85,21 @@ public final class FiguresApi {
             body.put("next", c.next() == null ? null : c.next().format());
             return json(body);
         }));
+    }
+
+    /**
+     * Name lookup for the top-bar search. Not cached: queries are open-ended (one key per keystroke would flood Redis)
+     * and a LIKE scan over the ~650 figures takes milliseconds.
+     */
+    private ApiResponse search(String rawQuery) throws SQLException {
+        String q = rawQuery == null ? "" : Normalizer.normalize(rawQuery, Normalizer.Form.NFC).strip().replaceAll("\\s+", " ");
+        if (q.isEmpty()) {
+            throw new BadRequestException("q must not be empty");
+        }
+        if (q.length() > settings.searchMaxQueryChars()) {
+            throw new BadRequestException("q must be at most " + settings.searchMaxQueryChars() + " characters");
+        }
+        return ok(json(Map.of("items", repository.search(q, settings.searchMaxResults()))));
     }
 
     private ApiResponse detail(String rawId) throws SQLException {

@@ -50,6 +50,13 @@
 2. If the card is in the unknown list, scroll the sidebar to it; else load chunks (from cache, then
    server) until the card is rendered.
 3. `scrollIntoView` the card (smooth, centered) and highlight it for 2 s.
+### 3.4. Search by name (top bar)
+1. "Tìm kiếm" in the top bar (or `/` anywhere outside a text field) opens a search box; on a phone it is an
+   icon button.
+2. After a short pause in typing, ask `GET /api/figures/search?q=`; only the answer to the newest query is shown.
+   Each result shows portrait, name, and kind with the same years the card shows (never an estimated year).
+3. Arrows move through results, Enter or a click chooses, Escape closes and returns focus to the button.
+4. Choosing a result runs flow 3.3 for that card, then opens its detail pane.
 
 ## 4. Fixed business rules
 - **Anchor year:** rulers → `reign_start`; figures → `birth_year_estimated`; `NULL` → unknown list.
@@ -70,16 +77,19 @@
 | `GET /api/dataset-version` | `{ "version": 7 }` |
 | `GET /api/figures?after=<year>:<id>&limit=<n>` | `{ "items": [CardDTO], "next": "<year>:<id>" \| null }`; no `after` = from the start |
 | `GET /api/figures/unknown` | `{ "items": [CardDTO] }` (all, small) |
+| `GET /api/figures/search?q=<text>` | `{ "items": [CardDTO] }`: `name`, `birth_name` or `other_names` contains `q`, ignoring case and accents (đ = d); names starting with `q` first, then other name matches, then alias-only matches; ties in timeline order; at most `timeline.searchMaxResults` |
 
 `CardDTO`: `id, kind (ruler|figure), name, title, imageThumbUrl, birthYear, deathYear, yearPrecision,
 reignStart, reignEnd, reignText, anchorYear, shortInfo, legendary`.
 
 - `limit` above `timeline.maxChunkSize` (config) → 400. Malformed cursor → 400.
+- `q` missing, blank or longer than `timeline.searchMaxQueryChars` → 400. `%` and `_` in `q` are literal. Search
+  answers are not cached (open-ended keys; a scan of ~650 rows takes milliseconds).
 - Schema changes: see `docs/modules/DataPipeline.md` §5 (single `figures` table).
 
 ## 6. Upgrades and limits
 - Dataset version bump (new crawl, future edits) invalidates every client cache on next visit.
-- No search/filter box in v1 (the chat covers lookup).
+- Search matches names only (no filters by dynasty, century or category).
 
 ## 7. Acceptance criteria
 | Code | Scenario | Expected |
@@ -105,7 +115,11 @@ reignStart, reignEnd, reignText, anchorYear, shortInfo, legendary`.
 | TL-19 | Click the "Chưa rõ thời điểm" card | Its tree-linked child cards hide/show; choice kept on reload |
 | TL-20 | Trần Thái Tông (1225–1258) and figures born 1226–1258 | A reign line runs from his card to the 1258 position; those figures are pinned to it; overlapping reigns use separate lanes |
 | TL-21 | Hover/focus a card on a reign | Reign line thick and jade with a halo, reign span washed, end year labelled, its cards outlined; other lines dim |
-| TL-22 | Long name (timeline or "Chưa rõ thời điểm") | Full name visible, no ellipsis |
+| TL-22 | Long name (timeline or "Chưa rõ thời điểm") | Full name visible, no ellipsis; at 360 px it wraps between words, never letter by letter |
+| TL-23 | Search "le loi", Enter | One result "Lê Thái Tổ · Trị vì: 1428 – 1433" (birth name Lê Lợi); its card is scrolled into view and the detail pane opens |
+| TL-24 | Search "hung dao" / "khong co ai ten nay" / "%" | Trần Hưng Đạo / "Không tìm thấy …" message / only names that contain a literal % |
+| TL-25 | Search a "Chưa rõ thời điểm" person | Result says "Chưa rõ thời điểm" or "Truyền thuyết"; choosing it opens the list and the detail pane |
+| TL-26 | 360 px, search open | Top bar fits on one row with no horizontal scroll; the results panel fits the screen and opens above the side sheets |
 
 ## 8. Handover
 - Read servlets + DAO with unit tests (cursor parsing, ordering), integration test against MySQL

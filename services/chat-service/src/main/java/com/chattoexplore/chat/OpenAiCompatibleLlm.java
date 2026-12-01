@@ -30,19 +30,23 @@ public final class OpenAiCompatibleLlm implements Llm {
 
     private static final Logger LOG = Logger.getLogger(OpenAiCompatibleLlm.class.getName());
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final int MAX_ERROR_CHARS = 200;
 
     private final RegistryClient registry;
     private final String model;
     private final double temperature;
     private final int maxTokens;
+    private final String reasoningEffort;
     private final Duration timeout;
     private final HttpClient http;
 
-    public OpenAiCompatibleLlm(RegistryClient registry, String model, double temperature, int maxTokens, Duration timeout) {
+    public OpenAiCompatibleLlm(RegistryClient registry, String model, double temperature, int maxTokens, String reasoningEffort,
+                               Duration timeout) {
         this.registry = registry;
         this.model = model;
         this.temperature = temperature;
         this.maxTokens = maxTokens;
+        this.reasoningEffort = reasoningEffort;
         this.timeout = timeout;
         this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
     }
@@ -63,6 +67,8 @@ public final class OpenAiCompatibleLlm implements Llm {
         body.put("messages", messages.stream().map(m -> Map.of("role", m.role(), "content", m.content())).toList());
         body.put("temperature", temperature);
         body.put("max_tokens", maxTokens);
+        // thinking models (e.g. qwen3.5 on Ollama) otherwise spend max_tokens on reasoning and return empty content
+        body.put("reasoning_effort", reasoningEffort);
         body.put("stop", List.of("\nObservation:"));
         HttpRequest request;
         try {
@@ -90,16 +96,34 @@ public final class OpenAiCompatibleLlm implements Llm {
             throw new LlmUnavailable("interrupted");
         }
         if (response.statusCode() != 200) {
-            throw new LlmUnavailable("LLM returned HTTP " + response.statusCode());
+            throw new LlmUnavailable("LLM returned HTTP " + response.statusCode() + serverError(response.body()));
         }
         try {
-            JsonNode content = JSON.readTree(response.body()).path("choices").path(0).path("message").path("content");
+            JsonNode choice = JSON.readTree(response.body()).path("choices").path(0);
+            JsonNode content = choice.path("message").path("content");
             if (!content.isTextual()) {
                 throw new LlmUnavailable("LLM reply has no choices[0].message.content");
+            }
+            if (content.asText().isBlank()) {
+                throw new LlmUnavailable("LLM reply has empty content (finish_reason=" + choice.path("finish_reason").asText() + ")");
             }
             return content.asText();
         } catch (IOException e) {
             throw new LlmUnavailable("LLM reply is not JSON");
+        }
+    }
+
+    /** The server's own error text (OpenAI shape {"error":{"message":…}}), e.g. "model … not found"; never the request. */
+    private static String serverError(String body) {
+        try {
+            JsonNode error = JSON.readTree(body).path("error");
+            String text = error.isTextual() ? error.asText() : error.path("message").asText();
+            if (text.isBlank()) {
+                return "";
+            }
+            return ": " + (text.length() > MAX_ERROR_CHARS ? text.substring(0, MAX_ERROR_CHARS) + "…" : text);
+        } catch (IOException e) {
+            return "";
         }
     }
 }
