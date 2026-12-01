@@ -29,3 +29,8 @@ Mẫu một mục:
 - **Decisions:** milestones 0.1.0 Timeline (#10–#24) and 0.2.0 Chatbot (#25–#27); merged Actions bumps (#3, #5), closed obsolete Maven bumps (#2, #4, #6–#9); branch protection not enabled (owner's choice); #10 done by Claude (cross-module git moves are not delegable), later scoped issues go to agy.
 - **Result:** PR for #10 (repository restructure).
 
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #12`
+- **Request:** "Work freely until done without asking for review; ask only for trade-offs and critical ADRs." Continue the backlog.
+- **Decisions:** CTE1 spec written by Claude (27-byte header, canonical MessagePack with sorted keys so Java and Python are byte-identical, error codes incl. `truncated`/`timeout`/`unavailable`); shared hex vectors generated once and locked; implementation delegated to agy with Claude-written acceptance tests (Java + Python); CI runs pytest for every workspace member with tests.
+- **Result:** PR for #12.

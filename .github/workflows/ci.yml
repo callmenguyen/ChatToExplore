@@ -42,6 +42,15 @@ jobs:
       - name: Sync workspace from lockfile
         run: uv sync --frozen --all-packages
       - name: Byte-compile all Python sources
-        run: uv run python -m compileall -q services
-      # pytest steps are added per package as tests land (#12, #13, #16, #17, #25)
+        run: uv run python -m compileall -q $(ls -d services libs tools 2>/dev/null)
+      - name: Unit tests (every workspace member that has tests/)
+        run: |
+          set -e
+          for d in libs/*-py services/* tools/*; do
+            if [ -f "$d/pyproject.toml" ] && [ -d "$d/tests" ]; then
+              echo "::group::pytest $d"
+              (cd "$d" && uv run --frozen pytest -q)
+              echo "::endgroup::"
+            fi
+          done
   # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)

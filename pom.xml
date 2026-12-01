@@ -12,8 +12,9 @@
     <name>ChatToExplore</name>
 
     <modules>
+        <module>libs/protocol-java</module>
         <module>services/web</module>
-        <!-- libs/protocol-java is added by #12, services/chat-service by #26 -->
+        <!-- services/chat-service is added by #26 -->
     </modules>
 
     <properties>

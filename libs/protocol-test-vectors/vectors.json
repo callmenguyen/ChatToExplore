@@ -1,0 +1,227 @@
+{
+  "maxPayload": 1024,
+  "valid": [
+    {
+      "name": "ping_empty",
+      "type": 1,
+      "requestId": "00000000-0000-0000-0000-000000000000",
+      "payload": {},
+      "hex": "43544531010100000000000000000000000000000000000000000180"
+    },
+    {
+      "name": "pong_with_id",
+      "type": 2,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {},
+      "hex": "435445310102000123456789abcdef0123456789abcdef0000000180"
+    },
+    {
+      "name": "error_utf8",
+      "type": 15,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "message": "Hệ thống đang bận, vui lòng thử lại",
+        "code": "busy"
+      },
+      "hex": "43544531010f000123456789abcdef0123456789abcdef0000004482a4636f6465a462757379a76d657373616765d92f48e1bb87207468e1bb916e6720c491616e672062e1baad6e2c20767569206cc3b26e67207468e1bbad206ce1baa169"
+    },
+    {
+      "name": "chat_submit_history",
+      "type": 16,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "username": "an_nguyen",
+        "text": "Trần Hưng Đạo là ai?",
+        "history": [
+          {
+            "role": "user",
+            "content": "Xin chào"
+          },
+          {
+            "role": "assistant",
+            "content": "Chào bạn!"
+          }
+        ]
+      },
+      "hex": "435445310110000123456789abcdef0123456789abcdef0000008083a7686973746f72799282a7636f6e74656e74a958696e206368c3a06fa4726f6c65a47573657282a7636f6e74656e74ac4368c3a06f2062e1baa16e21a4726f6c65a9617373697374616e74a474657874bb5472e1baa76e2048c6b06e6720c490e1baa16f206cc3a02061693fa8757365726e616d65a9616e5f6e677579656e"
+    },
+    {
+      "name": "chat_event_status",
+      "type": 17,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "event": "status",
+        "text": "Đang tìm trong dữ liệu…"
+      },
+      "hex": "435445310111000123456789abcdef0123456789abcdef0000003382a56576656e74a6737461747573a474657874bfc490616e672074c3ac6d2074726f6e672064e1bbaf206c69e1bb8775e280a6"
+    },
+    {
+      "name": "chat_event_scroll_bce",
+      "type": 17,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "event": "action",
+        "type": "scroll_to",
+        "figureId": 42,
+        "anchorYear": -2524
+      },
+      "hex": "435445310111000123456789abcdef0123456789abcdef0000003584aa616e63686f7259656172d1f624a56576656e74a6616374696f6ea866696775726549642aa474797065a97363726f6c6c5f746f"
+    },
+    {
+      "name": "chat_event_scroll_nil_year",
+      "type": 17,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "event": "action",
+        "type": "scroll_to",
+        "figureId": 300,
+        "anchorYear": null
+      },
+      "hex": "435445310111000123456789abcdef0123456789abcdef0000003584aa616e63686f7259656172c0a56576656e74a6616374696f6ea86669677572654964cd012ca474797065a97363726f6c6c5f746f"
+    },
+    {
+      "name": "chat_done_sources",
+      "type": 18,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "markdown": "**Trần Hưng Đạo** (1228–1300)",
+        "sources": [
+          {
+            "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_H%C6%B0ng_%C4%90%E1%BA%A1o",
+            "title": "Wikipedia"
+          }
+        ]
+      },
+      "hex": "435445310112000123456789abcdef0123456789abcdef0000009682a86d61726b646f776ed9252a2a5472e1baa76e2048c6b06e6720c490e1baa16f2a2a202831323238e280933133303029a7736f75726365739182a57469746c65a957696b697065646961a375726cd94568747470733a2f2f76692e77696b6970656469612e6f72672f77696b692f54722545312542412541376e5f482543362542306e675f2543342539302545312542412541316f"
+    },
+    {
+      "name": "search_req_long_string",
+      "type": 32,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "query": "vị tướng ba lần đánh thắng quân Nguyên Mông thời nhà Trần"
+      },
+      "hex": "435445310120000123456789abcdef0123456789abcdef0000005581a57175657279d94c76e1bb8b2074c6b0e1bb9b6e67206261206ce1baa76e20c491c3a16e68207468e1baaf6e67207175c3a26e204e677579c3aa6e204dc3b46e67207468e1bb9d69206e68c3a0205472e1baa76e"
+    },
+    {
+      "name": "search_res_empty_sources",
+      "type": 33,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "text": "Không có kết quả.",
+        "sources": []
+      },
+      "hex": "435445310121000123456789abcdef0123456789abcdef0000002782a7736f757263657390a474657874b74b68c3b46e672063c3b3206be1babf74207175e1baa32e"
+    },
+    {
+      "name": "embed_req_two_texts",
+      "type": 48,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "texts": [
+          "Lê Lợi",
+          "Nguyễn Trãi"
+        ]
+      },
+      "hex": "435445310130000123456789abcdef0123456789abcdef0000002181a5746578747392a94cc3aa204ce1bba369ae4e677579e1bb856e205472c3a369"
+    },
+    {
+      "name": "embed_res_bin_vectors",
+      "type": 49,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "dim": 2,
+        "model": "BAAI/bge-m3",
+        "vectors": [
+          {
+            "$bin": "9a99193fcdcc4c3f"
+          },
+          {
+            "$bin": "0000803f00000000"
+          }
+        ]
+      },
+      "hex": "435445310131000123456789abcdef0123456789abcdef0000003583a364696d02a56d6f64656cab424141492f6267652d6d33a7766563746f727392c4089a99193fcdcc4c3fc4080000803f00000000"
+    },
+    {
+      "name": "int_widths",
+      "type": 17,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "event": "status",
+        "text": "x",
+        "a": 127,
+        "b": 128,
+        "c": 65536,
+        "d": -33,
+        "e": -40000,
+        "f": 4294967296,
+        "g": true,
+        "h": false
+      },
+      "hex": "435445310111000123456789abcdef0123456789abcdef0000003f8aa1617fa162cc80a163ce00010000a164d0dfa165d2ffff63c0a56576656e74a6737461747573a166cf0000000100000000a167c3a168c2a474657874a178"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad_magic",
+      "hex": "43544532010100000000000000000000000000000000000000000180",
+      "error": "bad_magic"
+    },
+    {
+      "name": "bad_version",
+      "hex": "43544531020100000000000000000000000000000000000000000180",
+      "error": "bad_version"
+    },
+    {
+      "name": "bad_flags",
+      "hex": "43544531010101000000000000000000000000000000000000000180",
+      "error": "bad_flags"
+    },
+    {
+      "name": "unknown_type",
+      "hex": "43544531017f000123456789abcdef0123456789abcdef0000000180",
+      "error": "unknown_type"
+    },
+    {
+      "name": "too_large",
+      "hex": "435445310120000123456789abcdef0123456789abcdef00000401",
+      "error": "too_large"
+    },
+    {
+      "name": "zero_length",
+      "hex": "435445310101000123456789abcdef0123456789abcdef00000000",
+      "error": "bad_payload"
+    },
+    {
+      "name": "payload_is_array",
+      "hex": "435445310120000123456789abcdef0123456789abcdef0000000391a178",
+      "error": "bad_payload"
+    },
+    {
+      "name": "payload_int_key",
+      "hex": "435445310120000123456789abcdef0123456789abcdef000000048101a178",
+      "error": "bad_payload"
+    },
+    {
+      "name": "payload_trailing_bytes",
+      "hex": "435445310120000123456789abcdef0123456789abcdef0000000280c0",
+      "error": "bad_payload"
+    },
+    {
+      "name": "payload_not_msgpack",
+      "hex": "435445310120000123456789abcdef0123456789abcdef00000001c1",
+      "error": "bad_payload"
+    },
+    {
+      "name": "truncated_header",
+      "hex": "43544531010100012345",
+      "error": "truncated"
+    },
+    {
+      "name": "truncated_payload",
+      "hex": "435445310120000123456789abcdef0123456789abcdef0000000b81a57175657279a361",
+      "error": "truncated"
+    }
+  ]
+}

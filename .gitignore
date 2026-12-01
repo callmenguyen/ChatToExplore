@@ -83,3 +83,4 @@ tools/crawler/.cache/
 
 # agy-delegate session id (local only)
 .handoff/.agy-session
+.handoff/reports/*.agy.*
