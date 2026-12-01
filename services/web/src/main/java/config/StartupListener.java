@@ -1,12 +1,16 @@
 package config;
 
 import com.chattoexplore.config.Config;
+import com.chattoexplore.web.auth.AccountService;
+import com.chattoexplore.web.auth.AuthServlets;
+import com.chattoexplore.web.auth.AuthSettings;
 import com.chattoexplore.web.figures.ApiSettings;
 import com.chattoexplore.web.figures.FigureRepository;
 import com.chattoexplore.web.figures.FiguresApi;
 import com.chattoexplore.web.figures.FiguresServlet;
 import com.chattoexplore.web.figures.RedisFigureCache;
 import java.time.Clock;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import redis.clients.jedis.JedisPool;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
@@ -29,12 +33,16 @@ public class StartupListener implements ServletContextListener {
             DbSettings db = DbSettings.from(config);
             RedisSettings redisSettings = RedisSettings.from(config);
             ApiSettings apiSettings = ApiSettings.from(config);
+            AuthSettings authSettings = AuthSettings.from(config);
             AppConfig.set(config);
             DatabaseManager.start(db);
             redis = redisSettings.pool();
             FiguresApi api = new FiguresApi(new FigureRepository(DatabaseManager.getInstance().dataSource()),
                     new RedisFigureCache(redis), apiSettings, Clock.systemUTC());
             event.getServletContext().setAttribute(FiguresServlet.API_ATTRIBUTE, api);
+            event.getServletContext().setSessionTimeout(authSettings.sessionTimeoutMinutes());
+            event.getServletContext().setAttribute(AuthServlets.ACCOUNTS_ATTRIBUTE, new AccountService(
+                    DatabaseManager.getInstance().dataSource(), new BCryptPasswordEncoder(authSettings.bcryptCost())));
             return config;
         });
     }

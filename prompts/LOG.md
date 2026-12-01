@@ -69,3 +69,8 @@ Mẫu một mục:
 - **Request:** run the full crawl and commit the dataset.
 - **Decisions:** owner approved the repository URL in the Wikimedia User-Agent (Wikidata returned 429 for a generic one); ruler short info = first sentence of the Wikipedia lead without "(chữ Hán: …)"; the live crawl aborted on Wikidata's Âu Cơ item (birth +2825, death +2520), so implausible Wikidata years are dropped and listed in the report; row 126 (no CSV link) resolved through an override whose `wiki_url` (Nguyễn Phúc Chú, Q1062945) is now fetched; 12-row spot check by Claude listed in the PR, owner spot check still open.
 - **Result:** PR for #14.
+
+## 2026-12-01 · "Đồng ý, cứ tự merge khi CI xanh, làm tiếp đi" → `/kessie-skills:proj build #21`
+- **Request:** continue the backlog, merge on green CI.
+- **Decisions:** `AccountService` (BCrypt via spring-security-crypto 7.2.0, cost from `web.auth.bcryptCost`) replaces LoginBO/RegisterBO/DAOs; duplicate detection by the UNIQUE key; dummy BCrypt check for unknown users (same message, similar timing); passwords over 72 bytes rejected (BCrypt truncates); password change on the profile page also moved to BCrypt (it compared and stored plain text); `Utf8Filter` on `/*`; session cookie HttpOnly + SameSite=Lax (Tomcat CookieProcessor), new session on login, timeout from `web.session.timeoutMinutes`; JWT dependencies removed; JSON via Jackson. Implemented by Claude (agy quota exhausted).
+- **Result:** PR for #21.

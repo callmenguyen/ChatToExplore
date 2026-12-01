@@ -20,6 +20,12 @@
       "pool": {
         "maxSize": 16
       }
+    },
+    "auth": {
+      "bcryptCost": 12
+    },
+    "session": {
+      "timeoutMinutes": 30
     }
   },
   "crawler": {

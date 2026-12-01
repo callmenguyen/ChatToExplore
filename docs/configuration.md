@@ -57,6 +57,8 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `timeline.maxChunkSize` | int | web | largest `limit` accepted by `/api/figures` (above → 400) |
 | `cache.ttlSeconds` | int | web | TTL of cached API responses in Redis |
 | `cache.versionTtlSeconds` | int | web | how long `dataset_version` is cached in-process |
+| `web.auth.bcryptCost` | int | web | BCrypt cost factor for password hashes |
+| `web.session.timeoutMinutes` | int | web | server session timeout |
 
 ## Secrets (`.env`)
 

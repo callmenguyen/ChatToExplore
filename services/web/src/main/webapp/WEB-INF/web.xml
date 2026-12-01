@@ -17,9 +17,13 @@
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 
-    <!-- Session Configuration -->
+    <!-- Session cookie: HttpOnly (SameSite=Lax is set in META-INF/context.xml); timeout comes from
+         config.json (web.session.timeoutMinutes) via StartupListener -->
     <session-config>
-        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
     <!-- Error Pages -->
@@ -32,7 +36,5 @@
         <error-code>500</error-code>
         <location>/error500.jsp</location>
     </error-page>
-
-    <!-- Character Encoding Filter - Removed due to Jetty compatibility -->
 
 </web-app>
