@@ -49,3 +49,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously; crawler is script-first.
 - **Decisions:** fixed data model (`model.py`) and locked acceptance tests (DP-01…DP-10, real CSV quirks: `c.240–137 TCN`, `thế kỷ III TCN`, two-span reigns, 18 Hùng kings on one URL) written by Claude, implementation by agy; Claude follow-ups: all crawler settings in `config.json` (`crawler.*`), retries with `Retry-After`, API error objects raise instead of looking like missing pages. Wikidata returns 429 without contact info in the User-Agent → asked the owner before the live crawl (#14).
 - **Result:** PR for #13.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #16`
+- **Request:** continue the backlog autonomously.
+- **Decisions:** handler/settings API and acceptance tests by Claude (fake encoder + one real tiny-model test from the HF Hub); torch from the PyTorch CPU index on Linux to keep images/CI small; service listens only after the model is loaded and its dimension matches `embedding.dim`; Dockerfile deferred to #22. Implementation by agy (its quota ran out right after; later tasks are implemented by Claude).
+- **Result:** PR for #16.

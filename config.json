@@ -24,5 +24,17 @@
     "figuresCsv": "data/sources/danh_nhan.csv",
     "overridesFile": "data/overrides.json",
     "outDir": "data"
+  },
+  "protocol": {
+    "maxPayloadBytes": 4194304
+  },
+  "embedding": {
+    "host": "127.0.0.1",
+    "port": 7300,
+    "model": "BAAI/bge-m3",
+    "dim": 1024,
+    "batchSize": 16,
+    "maxTexts": 64,
+    "device": "cpu"
   }
 }

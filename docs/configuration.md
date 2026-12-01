@@ -34,6 +34,14 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `crawler.rulersCsv`, `crawler.figuresCsv` | path | crawler | source CSVs |
 | `crawler.overridesFile` | path | crawler | manual corrections keyed by `source_key` (DP-10) |
 | `crawler.outDir` | path | crawler | where `figures.json` and `crawl-report.md` are written |
+| `protocol.maxPayloadBytes` | int | all CTE1 services | maximum CTE1 frame payload size in bytes |
+| `embedding.host` | string | embedding-service | TCP bind address |
+| `embedding.port` | int | embedding-service | TCP listen port |
+| `embedding.model` | string | embedding-service | Hugging Face / SentenceTransformer model name |
+| `embedding.dim` | int | embedding-service | expected embedding vector dimension |
+| `embedding.batchSize` | int | embedding-service | batch size passed to `model.encode` |
+| `embedding.maxTexts` | int | embedding-service | maximum number of texts per `EMBED_REQ` |
+| `embedding.device` | string | embedding-service | PyTorch device (e.g. `cpu`, `cuda`, `mps`) |
 
 ## Secrets (`.env`)
 
