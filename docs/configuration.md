@@ -42,7 +42,7 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `protocol.maxPayloadBytes` | int | all CTE1 services | maximum CTE1 frame payload size in bytes |
 | `search.host` | string | search-service | bind address (compose: `0.0.0.0`) |
 | `search.port` | int | search-service, chat-service | CTE1 port of search-service |
-| `search.model` | string | search-service | Gemini model used with Google Search grounding |
+| `search.model` | string | search-service | Gemini model used with Google Search grounding (must be offered to the key: `gemini-2.5-flash` is closed to new users) |
 | `search.timeoutSeconds` | float | search-service | timeout of one Gemini call |
 | `search.maxQueryChars` | int | search-service | longest accepted `SEARCH_REQ.query` (longer → `bad_request`) |
 | `chat.host` | string | chat-service | bind address (compose: `0.0.0.0`) |

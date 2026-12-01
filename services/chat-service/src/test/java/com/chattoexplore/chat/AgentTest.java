@@ -55,10 +55,12 @@ class AgentTest {
 
     static final class FakeWeb implements WebSearch {
         List<String> queries = new ArrayList<>();
+        boolean fail;
 
         @Override
-        public WebResult search(String query) {
+        public WebResult search(String query) throws ToolFailure {
             queries.add(query);
+            if (fail) throw new ToolFailure("web search failed: ClientError 429");
             return new WebResult("Theo web: ...", List.of(new Source("Wikipedia", "https://vi.wikipedia.org/wiki/X")));
         }
     }
@@ -211,5 +213,74 @@ class AgentTest {
         agent(llm, 5).run("x là ai?", List.of(), events);
         assertTrue(llm.calls.get(1).getLast().content().contains("Action Input không hợp lệ"));
         assertTrue(llm.calls.get(2).getLast().content().contains("database unavailable"));
+    }
+
+    @Test
+    void ch03TheAgentScrollsWhenTheModelAnswersAboutAMatchedFigureWithoutCallingScrollTo() throws Exception {
+        ScriptedLlm llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Trần Hưng Đạo\"}"), fin("**Trần Hưng Đạo** (1228–1300) là ..."));
+        agent(llm, 5).run("Trần Hưng Đạo có công gì?", List.of(), events);
+        assertEquals(List.of("status:Đang suy nghĩ…", "status:Đang tìm trong dữ liệu…", "scroll:42:1228"), events.log);
+    }
+
+    @Test
+    void theAgentScrollsToAFigureReadWithGetFigureWhenTheAnswerNamesIt() throws Exception {
+        ScriptedLlm llm = new ScriptedLlm(action("get_figure", "{\"id\": 7}"), fin("ngô quyền đánh thắng quân Nam Hán năm 938."));
+        agent(llm, 5).run("Ngô Quyền?", List.of(), events);
+        assertEquals("scroll:7:null", events.log.getLast());
+    }
+
+    @Test
+    void noAutomaticScrollForAWeakMatchOrAnAnswerThatDoesNotNameTheFigure() throws Exception {
+        ScriptedLlm llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Trần Hưng Đạo\"}"), fin("Tôi không chắc."));
+        agent(llm, 5).run("Trần Hưng Đạo?", List.of(), events);
+        figures.score = 0.31;
+        llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Trần Hưng\"}"), fin("Trần Hưng Đạo thì có, nhưng không phải người bạn hỏi."));
+        agent(llm, 5).run("Trần Hưng X là ai?", List.of(), events);
+        assertTrue(events.log.stream().noneMatch(e -> e.startsWith("scroll:")), events.log.toString());
+    }
+
+    @Test
+    void ch06AWebAnswerAboutSomethingNotInOurDataEndsWithTheOfferToAddIt() throws Exception {
+        figures.score = 0.31;
+        ScriptedLlm llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Nguyễn Văn Z\"}"),
+                action("web_search", "{\"query\":\"Nguyễn Văn Z\"}"), fin("Theo thông tin trên web, Nguyễn Văn Z là ..."));
+        Answer a = agent(llm, 5).run("Nguyễn Văn Z là ai?", List.of(), events);
+        assertEquals("Theo thông tin trên web, Nguyễn Văn Z là ...\n\n" + PROMPTS.addOffer(), a.markdown());
+        assertEquals(1, a.sources().size());
+    }
+
+    @Test
+    void noOfferForADisputeAboutOurDataOrWhenTheWebSearchFailed() throws Exception {
+        ScriptedLlm llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Trần Hưng Đạo\"}"),
+                action("web_search", "{\"query\":\"Trần Hưng Đạo năm sinh\"}"), fin("Dữ liệu của chúng tôi ghi..., còn web ghi..."));
+        assertFalse(agent(llm, 5).run("Thông tin về Trần Hưng Đạo bị sai", List.of(), events).markdown().contains(PROMPTS.addOffer()));
+        figures.score = 0.31;
+        web.fail = true;
+        llm = new ScriptedLlm(action("search_figures", "{\"query\":\"Nguyễn Văn Z\"}"),
+                action("web_search", "{\"query\":\"Nguyễn Văn Z\"}"), fin("Không tìm được thông tin."));
+        assertEquals("Không tìm được thông tin.", agent(llm, 5).run("Nguyễn Văn Z là ai?", List.of(), events).markdown());
+        String observation = llm.calls.get(2).getLast().content();
+        assertTrue(observation.contains("ClientError 429") && observation.contains("không trả lời bằng hiểu biết riêng"), observation);
+    }
+
+    @Test
+    void yesToTheOfferGetsTheFixedRefusalWithoutCallingTheLlm() throws Exception {
+        List<Message> history = List.of(new Message("user", "Nguyễn Văn Z là ai?"),
+                new Message("assistant", "Theo web, ...\n\n" + PROMPTS.addOffer()));
+        for (String yes : new String[] {"Có", "ok, bổ sung đi", "đồng ý"}) {
+            ScriptedLlm llm = new ScriptedLlm();
+            assertEquals(PROMPTS.refusal(), agent(llm, 5).run(yes, history, events).markdown(), yes);
+            assertTrue(llm.calls.isEmpty());
+        }
+    }
+
+    @Test
+    void otherRepliesAfterTheOfferAndYesWithoutAnOfferGoToTheLlm() throws Exception {
+        List<Message> offered = List.of(new Message("user", "Nguyễn Văn Z là ai?"), new Message("assistant", "Theo web, ...\n\n" + PROMPTS.addOffer()));
+        ScriptedLlm llm = new ScriptedLlm(fin("Vâng, không sao."));
+        assertEquals("Vâng, không sao.", agent(llm, 5).run("Không", offered, events).markdown());
+        llm = new ScriptedLlm(fin("ok"));
+        agent(llm, 5).run("Có", List.of(new Message("user", "Lê Lợi là ai?"), new Message("assistant", "Vua Lê Thái Tổ")), events);
+        assertEquals(1, llm.calls.size());
     }
 }

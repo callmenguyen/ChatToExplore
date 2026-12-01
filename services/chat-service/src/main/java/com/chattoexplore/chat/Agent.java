@@ -4,10 +4,13 @@ import com.chattoexplore.chat.AgentApi.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -45,6 +48,9 @@ public final class Agent {
     private static final class Context {
         final String question;
         final Map<Long, Integer> seen = new HashMap<>(); // id → anchorYear, from search_figures / get_figure
+        final Map<Long, String> names = new HashMap<>();
+        final Map<Long, Double> scores = new HashMap<>(); // best search score; get_figure counts as a sure match
+        boolean webUsed;
         final Map<String, Source> sources = new LinkedHashMap<>();
         boolean searched;
         double bestScore = Double.NEGATIVE_INFINITY;
@@ -56,7 +62,7 @@ public final class Agent {
     }
 
     public Answer run(String question, List<Message> history, Listener listener) throws AgentFailure {
-        if (prompts.isWriteRequest(question)) {
+        if (prompts.isWriteRequest(question) || acceptsAddOffer(question, history)) {
             return new Answer(prompts.refusal(), List.of());
         }
         List<Message> messages = new ArrayList<>();
@@ -81,7 +87,7 @@ public final class Agent {
                 }
             }
             if (step instanceof ReActParser.Final fin) {
-                return new Answer(fin.answer(), List.copyOf(ctx.sources.values()));
+                return finish(fin.answer(), ctx, listener);
             }
             ReActParser.Action action = (ReActParser.Action) step;
             if (++steps > maxSteps) {
@@ -92,6 +98,37 @@ public final class Agent {
             messages.add(new Message("assistant", action.text()));
             messages.add(new Message("user", "Observation: " + observation));
         }
+    }
+
+    /** "Có" right after an answer that offered to add the web information: adding is locked, so the fixed refusal. */
+    private boolean acceptsAddOffer(String question, List<Message> history) {
+        if (history.isEmpty()) return false;
+        Message last = history.getLast();
+        return "assistant".equals(last.role()) && last.content().strip().endsWith(prompts.addOffer()) && prompts.isYes(question);
+    }
+
+    /**
+     * Business rules on the final answer that must not depend on the model following instructions:
+     * scroll to the figure the answer is about when the model did not (ChatAgent §4), and after a web answer about
+     * something our data lacks, offer to add it (the offer can only end in the refusal, since adding is locked).
+     */
+    private Answer finish(String answer, Context ctx, Listener listener) {
+        if (ctx.scrolled < 0) {
+            String text = Normalizer.normalize(answer, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+            ctx.names.entrySet().stream()
+                    .filter(e -> ctx.scores.get(e.getKey()) >= ragMinScore)
+                    .filter(e -> text.contains(Normalizer.normalize(e.getValue(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT)))
+                    .max(Comparator.comparingDouble(e -> ctx.scores.get(e.getKey())))
+                    .ifPresent(e -> {
+                        listener.scrollTo(e.getKey(), ctx.seen.get(e.getKey()));
+                        ctx.scrolled = e.getKey();
+                    });
+        }
+        String markdown = answer;
+        if (ctx.webUsed && !prompts.disputes(ctx.question) && !answer.strip().endsWith(prompts.addOffer())) {
+            markdown = answer.strip() + "\n\n" + prompts.addOffer();
+        }
+        return new Answer(markdown, List.copyOf(ctx.sources.values()));
     }
 
     private String call(List<Message> messages) throws AgentFailure {
@@ -117,7 +154,11 @@ public final class Agent {
             return "Lỗi: Action Input không hợp lệ cho " + a.tool() + ": " + e.getMessage();
         } catch (ToolFailure e) {
             LOG.warning(a.tool() + " failed: " + e.getMessage());
-            return "Lỗi: " + a.tool() + " không thực hiện được (" + e.getMessage() + ")";
+            String error = "Lỗi: " + a.tool() + " không thực hiện được (" + e.getMessage() + ")";
+            // without the web there is no source: say so instead of answering from the model's own memory
+            return "web_search".equals(a.tool())
+                    ? error + ". Hãy nói với người dùng là chưa tìm được trên web lúc này; không trả lời bằng hiểu biết riêng."
+                    : error;
         }
     }
 
@@ -128,6 +169,8 @@ public final class Agent {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (Hit h : r.hits()) {
             ctx.seen.put(h.id(), h.anchorYear());
+            ctx.names.put(h.id(), h.name());
+            ctx.scores.merge(h.id(), h.score(), Math::max);
             ctx.bestScore = Math.max(ctx.bestScore, h.score());
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", h.id());
@@ -153,6 +196,10 @@ public final class Agent {
             return "Không có nhân vật với id " + id + " trong dữ liệu.";
         }
         ctx.seen.put(id, rec.get().anchorYear());
+        if (rec.get().fields().get("name") instanceof String name) {
+            ctx.names.put(id, name);
+            ctx.scores.put(id, Double.POSITIVE_INFINITY);
+        }
         return json(rec.get().fields());
     }
 
@@ -167,6 +214,7 @@ public final class Agent {
         }
         listener.status(STATUS_WEB);
         WebResult r = web.search(query);
+        ctx.webUsed = true;
         for (Source s : r.sources()) {
             ctx.sources.putIfAbsent(s.url(), s);
         }
