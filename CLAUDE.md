@@ -45,6 +45,7 @@ uv run --package <name> pytest                      # Python tests per package (
 uv run --package cte-protocol cte-dump <file|->      # decode a captured CTE1 byte stream
 CONFIG_FILE=$PWD/config.json uv run --package crawler crawl [--only K,K | --dry-run]  # dataset crawl
 CONFIG_FILE=$PWD/config.json uv run --package embedding-service embedding-service      # bge-m3 over CTE1 (downloads ~2 GB model once)
+CONFIG_FILE=$PWD/config.json uv run --package search-service search-service    # Gemini web search over CTE1 (key from the registry)
 CONFIG_FILE=$PWD/config.json uv run --package seeder seed                              # load data/figures.json + embeddings
 node --test 'services/web/src/test/js/*.test.mjs'  # JS pure modules (year format, feed/cache logic)
 # Browser checks (local only, never in CI without owner approval): Playwright MCP
