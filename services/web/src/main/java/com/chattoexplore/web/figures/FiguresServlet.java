@@ -9,7 +9,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-/** Thin HTTP adapter for {@link FiguresApi}; public, read-only (Timeline §5, FigureDetail §5). */
+/** Thin HTTP adapter for {@link FiguresApi}; public, read-only (Timeline §5, FigureDetail §5); writes are locked (FD-10). */
 @WebServlet("/api/*")
 public class FiguresServlet extends HttpServlet {
 
@@ -38,5 +38,20 @@ public class FiguresServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
         resp.setHeader("Cache-Control", "no-cache");
         resp.getWriter().write(r.json());
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        LockedFigureWritesServlet.refuse(resp);
+    }
+
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        LockedFigureWritesServlet.refuse(resp);
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        LockedFigureWritesServlet.refuse(resp);
     }
 }

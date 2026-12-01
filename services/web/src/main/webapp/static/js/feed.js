@@ -18,10 +18,12 @@ export class VersionedCache {
   putChunk(after, limit, data) { return this.store.put(`chunk:${after ?? 'start'}:${limit}`, data); }
   unknown() { return this.store.get('unknown'); }
   putUnknown(data) { return this.store.put('unknown', data); }
+  figure(id) { return this.store.get(`figure:${id}`); }
+  putFigure(id, data) { return this.store.put(`figure:${id}`, data); }
 }
 
 export class TimelineFeed {
-  /** api: { datasetVersion(), chunk(after, limit), unknown() } */
+  /** api: { datasetVersion(), chunk(after, limit), unknown(), figure(id) } */
   constructor({ api, cache, chunkSize }) {
     this.api = api;
     this.cache = cache;
@@ -45,6 +47,16 @@ export class TimelineFeed {
       this.pending = this.fetchChunk(this.cursor).finally(() => { this.pending = null; });
     }
     return this.pending;
+  }
+
+  /** Detail record for the pane (FigureDetail §3): cached per dataset version; failures are not cached. */
+  async figure(id) {
+    let data = await this.cache.figure(id);
+    if (!data) {
+      data = await this.api.figure(id);
+      await this.cache.putFigure(id, data);
+    }
+    return data;
   }
 
   async fetchChunk(after) {

@@ -117,3 +117,29 @@ test('ensureLoaded stops once past the anchor year (missing id) instead of loadi
   assert.equal(await feed.ensureLoaded(42, 100), false);
   assert.deepEqual(feed.items.map((c) => c.id), [1, 2, 3, 4, 5, 6]);
 });
+
+test('detail record is fetched once per dataset version, then served from the cache', async () => {
+  const store = memoryStore();
+  const calls = [];
+  const api = Object.assign(fakeApi(), { async figure(id) { calls.push(id); return { id, name: `P${id}` }; } });
+  const feed = new TimelineFeed({ api, cache: new VersionedCache(store), chunkSize: 3 });
+  await feed.start();
+  assert.deepEqual(await feed.figure(5), { id: 5, name: 'P5' });
+  assert.deepEqual(await feed.figure(5), { id: 5, name: 'P5' });
+  assert.deepEqual(calls, [5]);
+  api.version = 2; // new dataset → cache wiped, fetched again
+  const next = new TimelineFeed({ api, cache: new VersionedCache(store), chunkSize: 3 });
+  await next.start();
+  await next.figure(5);
+  assert.deepEqual(calls, [5, 5]);
+});
+
+test('a failed detail request is not cached', async () => {
+  let fail = true;
+  const api = Object.assign(fakeApi(), { async figure(id) { if (fail) throw new Error('down'); return { id }; } });
+  const feed = new TimelineFeed({ api, cache: new VersionedCache(memoryStore()), chunkSize: 3 });
+  await feed.start();
+  await assert.rejects(feed.figure(5), /down/);
+  fail = false;
+  assert.deepEqual(await feed.figure(5), { id: 5 });
+});

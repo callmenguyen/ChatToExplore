@@ -1,8 +1,9 @@
-// Timeline page bootstrap (Timeline.md §3). Public API for the chat: window.chatToExplore.scrollToFigure().
+// Timeline page bootstrap (Timeline.md §3, FigureDetail §3). Public API for the chat: window.chatToExplore.scrollToFigure().
 import { createApi } from './api.js';
 import { openStore } from './idb-store.js';
 import { TimelineFeed, VersionedCache } from './feed.js';
 import { appendCards, renderUnknown } from './view.js';
+import { createDetailPane } from './detail.js';
 
 const body = document.body;
 const track = document.getElementById('track');
@@ -19,6 +20,14 @@ const feed = new TimelineFeed({
   chunkSize: Number(body.dataset.chunkSize),
 });
 const renderState = { lastYear: undefined };
+let unknownItems = [];
+const detail = createDetailPane({
+  root: document.getElementById('detail'),
+  body: document.getElementById('detail-body'),
+  layout: document.querySelector('.layout'),
+  closeButton: document.getElementById('detail-close'),
+  loadFigure: (id) => feed.figure(id),
+});
 let observer;
 let loading = false;
 let failed = false; // after an error only "Thử lại" loads again (no automatic retry loop)
@@ -112,9 +121,12 @@ async function scrollToFigure(figureId, anchorYear) {
   return found;
 }
 
-function openFigure(id) {
-  // the detail pane (#20) listens for this event
-  document.dispatchEvent(new CustomEvent('figure:open', { detail: { id: Number(id) } }));
+function openFigure(id, opener) {
+  const figureId = Number(id);
+  const card = feed.items.find((c) => c.id === figureId) ?? unknownItems.find((c) => c.id === figureId);
+  if (window.matchMedia('(max-width: 768px)').matches) closeSidebar(); // the pane covers the screen there
+  detail.open(figureId, card, opener);
+  document.dispatchEvent(new CustomEvent('figure:open', { detail: { id: figureId } }));
 }
 
 function openSidebar() {
@@ -130,22 +142,25 @@ function closeSidebar() {
 document.getElementById('sidebar-toggle').addEventListener('click', () =>
   (sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar()));
 document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (detail.isOpen()) detail.close(); else closeSidebar();
+});
 
 track.addEventListener('click', (e) => {
   const card = e.target.closest('[data-figure-id]');
-  if (card) openFigure(card.dataset.figureId);
+  if (card) openFigure(card.dataset.figureId, card);
 });
 track.addEventListener('keydown', (e) => {
   const card = e.target.closest('[data-figure-id]');
   if (card && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
-    openFigure(card.dataset.figureId);
+    openFigure(card.dataset.figureId, card);
   }
 });
 unknownList.addEventListener('click', (e) => {
   const item = e.target.closest('[data-figure-id]');
-  if (item) openFigure(item.dataset.figureId);
+  if (item) openFigure(item.dataset.figureId, item);
 });
 
 window.chatToExplore = { scrollToFigure };
@@ -176,6 +191,7 @@ async function start() {
   }, { rootMargin: '0px 0px 100% 0px' });
   observer.observe(sentinel);
   feed.unknownList().then((items) => {
+    unknownItems = items;
     renderUnknown(unknownList, items);
     unknownCount.textContent = String(items.length);
   }).catch((error) => {
