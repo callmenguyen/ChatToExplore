@@ -1,0 +1,93 @@
+# Timeline — Module breakdown
+
+> Status: **Approved 2026-12-01**. Final authority: `docs/RequirementsOutline.md` §3.1.
+
+## 1. Capabilities
+- A visitor sees every ruler and figure that has an anchor year, in chronological order, without logging in.
+- A visitor tells ruler cards from figure cards at a glance (color + label).
+- A visitor sees people without a usable date in the left "Chưa rõ thời điểm" list.
+- A visitor scrolls continuously; more cards load before the end is reached; there are no page numbers.
+- A returning visitor gets the already-loaded cards from the browser cache when the dataset is unchanged.
+- The chat agent can scroll the page to any card, even one not loaded yet.
+
+## 2. Screens
+- **Center timeline**: a vertical axis with cards. A year label appears at the start of each new
+  anchor year.
+- **Figure card** (compact): image thumbnail (placeholder when missing), name, life years, short info
+  clamped to 2 lines.
+- **Ruler card** (compact, distinct color): image, name, title (e.g. "Vua", "Chúa"), `Trị vì: 1225 – 1258`,
+  `Sinh 1218 – mất 1277`, short info clamped to 2 lines; "Truyền thuyết" badge when legendary.
+- **Left sidebar**: name + period, sorted; clicking an entry opens the detail pane.
+- **States:** loading (skeleton cards), end of list ("Hết danh sách"), load error (message + "Thử lại"
+  button, already-shown cards stay), empty dataset ("Chưa có dữ liệu").
+- Cards are focusable and open the detail pane with Enter; images have `alt` = name.
+
+## 3. Flows
+### 3.1. First load
+1. Page asks the server for the dataset version.
+2. If the browser cache holds that version, render cached chunks immediately; otherwise clear the cache.
+3. Fetch the first chunk if not cached; render; fetch the unknown list.
+### 3.2. Infinite scroll
+1. When the last rendered card comes within one viewport of the bottom, request the next chunk with
+   the cursor of the last card.
+2. Append and cache the chunk. Stop when the server says there is no next chunk.
+### 3.3. Scroll to a card (chat action)
+1. Receive `scroll_to {figureId, anchorYear}`.
+2. If the card is in the unknown list, scroll the sidebar to it; else load chunks (from cache, then
+   server) until the card is rendered.
+3. `scrollIntoView` the card (smooth, centered) and highlight it for 2 s.
+
+## 4. Fixed business rules
+- **Anchor year:** rulers → `reign_start`; figures → `birth_year_estimated`; `NULL` → unknown list.
+- **Order:** `anchor_year` ascending; ties: rulers before figures, then `id` ascending. The server is
+  the only place that orders; the client never re-sorts.
+- **Year display:** negative years shown as `|n| TCN`; unknown part as `?` (`? – 179 TCN`);
+  `century` precision as `Thế kỷ XV`; `circa` prefixed with `khoảng`; `estimated` years are **not** shown
+  as facts on the card (the card shows the real known years; the estimate is only used for placement).
+- **Reign display:** multiple reigns shown as given in the source (`1619–1643, 1649–1662`); placement uses
+  the first reign start.
+- **Chunk size:** from `config.json` (`timeline.chunkSize`); no default in code.
+- **Cache:** IndexedDB, keyed by dataset version; a different version clears all cached chunks and the
+  unknown list. Cache is only an optimization: correctness never depends on it.
+
+## 5. Data contract (read API, served by `web`)
+| Endpoint | Response |
+|---|---|
+| `GET /api/dataset-version` | `{ "version": 7 }` |
+| `GET /api/figures?after=<year>:<id>&limit=<n>` | `{ "items": [CardDTO], "next": "<year>:<id>" \| null }`; no `after` = from the start |
+| `GET /api/figures/unknown` | `{ "items": [CardDTO] }` (all, small) |
+
+`CardDTO`: `id, kind (ruler|figure), name, title, imageThumbUrl, birthYear, deathYear, yearPrecision,
+reignStart, reignEnd, reignText, anchorYear, shortInfo, legendary`.
+
+- `limit` above `timeline.maxChunkSize` (config) → 400. Malformed cursor → 400.
+- Schema changes: see `docs/modules/DataPipeline.md` §5 (single `figures` table).
+
+## 6. Upgrades and limits
+- Dataset version bump (new crawl, future edits) invalidates every client cache on next visit.
+- No search/filter box in v1 (the chat covers lookup).
+
+## 7. Acceptance criteria
+| Code | Scenario | Expected |
+|---|---|---|
+| TL-01 | Visitor opens `/` without logging in | Timeline renders; first chunk visible |
+| TL-02 | Seeded dataset, scroll to the end | All 147 rulers and every figure with an anchor year appear exactly once, in the fixed order |
+| TL-03 | Ruler and figure with the same anchor year | Ruler card comes first; ruler card color differs from figure card |
+| TL-04 | Trần Thái Tông card | Shows `Trị vì: 1225 – 1258` and `Sinh 1218 – mất 1277`; placed at 1225 |
+| TL-05 | Kinh Dương Vương card | On the timeline at 2879 TCN with "Truyền thuyết" badge |
+| TL-06 | Âu Cơ (legendary, non-ruler, no dates) | In the left list, not on the timeline |
+| TL-07 | Figure with source date `?–1427` | Card shows `? – 1427`; placed by estimated birth year |
+| TL-08 | Reload with unchanged dataset version | Cached chunks render without refetching them (network shows only the version request until scrolling past cached chunks) |
+| TL-09 | Dataset version changes between visits | Old cache cleared; cards refetched |
+| TL-10 | Chunk request fails (server down) | Error message + "Thử lại"; shown cards stay; retry resumes from the same cursor; no duplicates |
+| TL-11 | `limit` too large or malformed cursor | 400 with message; no data |
+| TL-12 | Chat sends `scroll_to` for a card not yet loaded | Chunks load until the card exists; page scrolls to it and highlights it |
+| TL-13 | Chat sends `scroll_to` for an unknown-list person | Sidebar scrolls to and highlights the entry |
+| TL-14 | Width 360 px | No horizontal overflow; sidebar opens as overlay |
+| TL-15 | Card has no image | Placeholder shown, layout unchanged |
+
+## 8. Handover
+- Read servlets + DAO with unit tests (cursor parsing, ordering), integration test against MySQL
+  (Testcontainers), JS unit tests for year formatting and cache versioning, Playwright check of TL-01,
+  TL-08, TL-12 run locally.
+- Report what was verified in a real browser and what was not.

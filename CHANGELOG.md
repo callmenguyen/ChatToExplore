@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to ChatToExplore are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [Semantic Versioning](https://semver.org/).
+
+<!-- Groups per version: ### Added · ### Changed · ### Fixed · ### Removed · ### Security · ### Maintenance · ### Upgrade notes -->
+
+## [Unreleased]
+
+### Added
+- Project documentation: idea brief, requirements outline, module specs with acceptance criteria, ADRs 0001–0016, `DESIGN.md`.
+- Source lists of rulers and historical figures (`data/sources/`).
+- CI workflow, issue/PR templates, Dependabot.
+
+[Unreleased]: https://github.com/callmenguyen/ChatToExplore/commits/main

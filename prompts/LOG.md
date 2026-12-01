@@ -1,0 +1,25 @@
+# Nhật ký prompt — ChatToExplore
+
+Mọi yêu cầu của người dùng đã dựng nên dự án này, theo thứ tự thời gian. Mỗi yêu cầu dẫn tới thay đổi trong repo có một mục, được ghi trong cùng PR với thay đổi đó. Chỉ thêm mục mới, không sửa hay xoá mục cũ (yêu cầu sau thay đổi yêu cầu trước thì ghi mục mới và trỏ về mục cũ).
+
+Quy tắc:
+- **Yêu cầu:** rút gọn, giữ ý định sản phẩm và các ràng buộc người dùng nêu; bỏ phần trao đổi qua lại.
+- **Quyết định:** những gì người dùng đã chốt khi agent hỏi lại (phương án được chọn, phần bị loại).
+- Không ghi secret, token, mật khẩu, URL môi trường thật, email hay dữ liệu cá nhân.
+- Prompt giao việc cho một giai đoạn lớn vẫn nằm ở `prompts/NN-slug.txt`; mục nhật ký chỉ trỏ tới file đó.
+
+Mẫu một mục:
+
+```markdown
+## YYYY-MM-DD · <lệnh hoặc ngữ cảnh, ví dụ `/kessie-skills:proj build #12`>
+- **Yêu cầu:** <ý định của người dùng, 1–3 câu>
+- **Quyết định:** <đã chốt gì; "—" nếu không có>
+- **Kết quả:** <issue/PR, file prompt giai đoạn nếu có>
+```
+
+---
+
+## 2026-12-01 · discussion → `/kessie-skills:setup-project` → `/kessie-skills:proj kickoff` (takeover)
+- **Request:** Refactor the project to be interview-ready. Owner targets Java backend roles (leaning fullstack, AI-agent optimization, DevOps). Turn it into microservices with Docker Compose, keep MySQL, keep Servlet/JSP and binary TCP between services ("nostalgic" stack), keep the request queue. Use the owner's own OpenAI-compatible LLM server (model, URL, key from config). Change the business: crawl a near-complete list of Vietnamese historical figures and **all** rulers (kings and lords, regardless of merit) from the two CSVs (script-first, sub-agents for gaps), preload at deploy; compact cards + right detail pane; unknown-date people in a left list; rulers in a distinct color placed by reign; add/edit locked for the future. Chatbot: ReAct + hybrid RAG (keyword + semantic) over our DB + Google Search, scrollIntoView tool over WebSocket, refuse add/edit. Redis cache and frontend cache with infinite scroll (no pagination). Use agy-delegate for implementation.
+- **Decisions:** text ReAct (no native tool calling), prompts as files; local `BAAI/bge-m3` embedding service (sentence-transformers); uv per Python service, all in Docker; rulers anchored by reign start, card shows reign + birth/death; Hùng kings on the timeline marked legendary; keep Python Gemini search service; chat-service reads MySQL with a read-only user; timeline public, chat requires login; Redis cache-aside + IndexedDB keyed by dataset version; docs in English + `README.vi.md`; hotlink Wikimedia images with attribution; keep per-user chat history; sub-agents propose fixes for unresolved crawl rows, owner spot-checks; open registration; Java 21; MessagePack payload; Flyway container + Python seeder; design `claude` template customized (Noto Serif, Be Vietnam Pro, lacquer red). Plugins installed at project scope: frontend-design, jdtls-lsp, redis-development, Playwright MCP, ECC database-migrations/database-reviewer.
+- **Result:** `docs/IdeaBrief.md`, `docs/RequirementsOutline.md`, `docs/modules/*`, ADRs 0001–0016, `DESIGN.md`, scaffold (CLAUDE.md, CI, templates), PR "docs: kickoff".

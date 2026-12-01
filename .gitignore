@@ -69,3 +69,14 @@ env/
 *~
 
 **/*.gguf
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Crawler HTTP cache
+tools/crawler/.cache/
+
+# Keep the secrets template
+!.env.example
