@@ -4,6 +4,8 @@ import { openStore } from './idb-store.js';
 import { TimelineFeed, VersionedCache } from './feed.js';
 import { appendCards, renderUnknown } from './view.js';
 import { createDetailPane } from './detail.js';
+import { initialLayout } from './timeline-model.js';
+import { createTimelineFx } from './timeline-fx.js';
 
 const body = document.body;
 const track = document.getElementById('track');
@@ -19,7 +21,11 @@ const feed = new TimelineFeed({
   cache: new VersionedCache(await openStore()),
   chunkSize: Number(body.dataset.chunkSize),
 });
-const renderState = { lastYear: undefined };
+const renderState = initialLayout();
+const fx = createTimelineFx({ track, chip: document.getElementById('reading-chip'), reduceMotion });
+const layoutRoot = document.querySelector('.layout');
+const mobile = window.matchMedia('(max-width: 768px)');
+const UNKNOWN_HIDDEN_KEY = 'chatToExplore.unknownHidden';
 let unknownItems = [];
 const detail = createDetailPane({
   root: document.getElementById('detail'),
@@ -70,7 +76,7 @@ async function loadMore({ retry = false } = {}) {
   showSkeletons(feed.items.length === 0 ? 3 : 1);
   try {
     const items = await feed.loadNext();
-    if (items) appendCards(track, items, renderState);
+    if (items) fx.added(appendCards(track, items, renderState));
     if (feed.done) {
       showMessage(feed.items.length === 0 ? 'Chưa có dữ liệu.' : 'Hết danh sách.');
       observer?.disconnect();
@@ -114,8 +120,10 @@ async function scrollToFigure(figureId, anchorYear) {
   }
   if (found) {
     const rendered = new Set([...track.querySelectorAll('[data-figure-id]')].map((n) => Number(n.dataset.figureId)));
-    appendCards(track, feed.items.filter((c) => !rendered.has(c.id)), renderState);
-    highlight(track.querySelector(`[data-figure-id="${id}"]`));
+    fx.added(appendCards(track, feed.items.filter((c) => !rendered.has(c.id)), renderState));
+    const card = track.querySelector(`[data-figure-id="${id}"]`);
+    fx.show(card);
+    highlight(card);
   }
   if (feed.done) showMessage('Hết danh sách.');
   return found;
@@ -129,22 +137,31 @@ function openFigure(id, opener) {
   document.dispatchEvent(new CustomEvent('figure:open', { detail: { id: figureId } }));
 }
 
+/** "Chưa rõ thời điểm" (TL-19): a toggled stack on the page background; an overlay sheet on phones. */
+function setSidebar(open, { remember = false } = {}) {
+  sidebar.classList.toggle('is-open', open);
+  layoutRoot.classList.toggle('layout--unknown-hidden', !open);
+  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', String(open));
+  if (remember && !mobile.matches) localStorage.setItem(UNKNOWN_HIDDEN_KEY, open ? '0' : '1');
+}
+
 function openSidebar() {
-  sidebar.classList.add('is-open');
-  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', 'true');
+  setSidebar(true);
 }
 
 function closeSidebar() {
-  sidebar.classList.remove('is-open');
-  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', 'false');
+  setSidebar(false);
 }
 
+setSidebar(!mobile.matches && localStorage.getItem(UNKNOWN_HIDDEN_KEY) !== '1');
+mobile.addEventListener('change', (e) => setSidebar(!e.matches && localStorage.getItem(UNKNOWN_HIDDEN_KEY) !== '1'));
+
 document.getElementById('sidebar-toggle').addEventListener('click', () =>
-  (sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar()));
-document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
+  setSidebar(!sidebar.classList.contains('is-open'), { remember: true }));
+document.getElementById('sidebar-close').addEventListener('click', () => setSidebar(false, { remember: true }));
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (detail.isOpen()) detail.close(); else closeSidebar();
+  if (detail.isOpen()) detail.close(); else if (mobile.matches) closeSidebar();
 });
 
 track.addEventListener('click', (e) => {

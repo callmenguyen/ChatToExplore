@@ -1,7 +1,7 @@
 // DOM rendering for timeline cards and the unknown list. Text goes through textContent only.
-import { formatYear, lifeText, reignText } from './years.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
+// Layout decisions (reign groups, year labels) come from timeline-model.js.
+import { lifeText, reignText } from './years.js';
+import { placeCard } from './timeline-model.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -10,78 +10,109 @@ function el(tag, className, text) {
   return node;
 }
 
-function placeholder() {
-  // neutral bust silhouette for cards without a Commons image (TL-15)
-  const box = el('div', 'card__thumb card__thumb--empty');
-  box.setAttribute('aria-hidden', 'true');
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'currentColor');
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('d', 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.6V21h16v-1.4c0-3.1-3.6-5.6-8-5.6Z');
-  svg.append(path);
-  box.append(svg);
-  return box;
-}
-
-function thumb(card) {
-  if (!card.imageThumbUrl) return placeholder();
-  const img = el('img', 'card__thumb');
+/** Round portrait, or nothing at all when there is no image (TL-15): the name takes the space. */
+function portrait(card, host) {
+  if (!card.imageThumbUrl) {
+    host.classList.add('has-no-image');
+    return null;
+  }
+  const img = el('img', 'portrait');
   img.src = card.imageThumbUrl;
   img.alt = card.name;
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.addEventListener('error', () => img.replaceWith(placeholder()), { once: true });
+  img.addEventListener('error', () => {
+    img.remove();
+    host.classList.add('has-no-image');
+  }, { once: true });
   return img;
 }
 
-export function renderCard(card) {
-  const ruler = card.kind === 'ruler';
-  const article = el('article', ruler ? 'card card--ruler' : 'card card--figure');
-  article.tabIndex = 0;
-  article.dataset.figureId = card.id;
-  article.setAttribute('role', 'button');
-  article.setAttribute('aria-label', `${card.name}, mở chi tiết`);
+function openable(node, card) {
+  node.tabIndex = 0;
+  node.dataset.figureId = card.id;
+  node.setAttribute('role', 'button');
+  node.setAttribute('aria-label', `${card.name}, mở chi tiết`);
+}
 
+function rulerCard(card) {
+  const article = el('article', 'card card--ruler');
+  openable(article, card);
   const body = el('div', 'card__body');
-  body.append(el('span', 'card__kind', ruler ? `Nguyên thủ · ${card.title ?? ''}`.replace(/ · $/, '') : 'Danh nhân'));
+  body.append(el('span', 'card__kind', `Nguyên thủ · ${card.title ?? ''}`.replace(/ · $/, '')));
   const name = el('h3', 'card__name', card.name);
   if (card.legendary) name.append(el('span', 'badge-legendary', 'Truyền thuyết'));
   body.append(name);
-  const reign = ruler ? reignText(card) : null;
+  const reign = reignText(card);
   if (reign) body.append(el('p', 'card__reign', reign));
   const life = lifeText(card);
   if (life) body.append(el('p', 'card__years', life));
   if (card.shortInfo) body.append(el('p', 'card__info', card.shortInfo));
-
-  article.append(thumb(card), body);
+  const img = portrait(card, article);
+  if (img) article.append(img);
+  article.append(body);
   return article;
 }
 
-/** Appends cards to the track; a year label (and axis dot) starts each new anchor year. */
-export function appendCards(track, cards, state) {
+/** Minimal figure card: portrait + name; years and short info are revealed on hover/focus (TL-16). */
+function figureCard(card) {
+  const article = el('article', 'card card--figure');
+  openable(article, card);
+  const img = portrait(card, article);
+  if (img) article.append(img);
+  const name = el('h3', 'card__name', card.name);
+  if (card.legendary) name.append(el('span', 'badge-legendary', 'Truyền thuyết'));
+  const more = el('div', 'card__more');
+  const inner = el('div', 'card__more-inner');
+  const life = lifeText(card);
+  if (life) inner.append(el('p', 'card__years', life));
+  if (card.shortInfo) inner.append(el('p', 'card__info', card.shortInfo));
+  more.append(inner);
+  article.append(name, more);
+  return article;
+}
+
+export function renderCard(card) {
+  return card.kind === 'ruler' ? rulerCard(card) : figureCard(card);
+}
+
+/** Appends cards to the track in server order; returns the new entries (for the reveal effect). */
+export function appendCards(track, cards, layout) {
   const fragment = document.createDocumentFragment();
+  const added = [];
   for (const card of cards) {
-    const entry = el('li', 'entry');
-    if (card.anchorYear !== state.lastYear) {
-      entry.append(el('span', 'entry__year', formatYear(card.anchorYear)));
-      state.lastYear = card.anchorYear;
+    const place = placeCard(card, layout);
+    const entry = el('li', `entry entry--${place.kind}${place.inReign ? ' entry--in-reign' : ''}`);
+    entry.dataset.year = card.anchorYear;
+    if (place.rulerName) entry.dataset.ruler = place.rulerName;
+    if (place.yearLabel) {
+      entry.classList.add('entry--new-year');
+      entry.append(el('span', 'entry__year', place.yearLabel));
     }
     entry.append(renderCard(card));
     fragment.append(entry);
+    added.push(entry);
   }
   track.append(fragment);
+  return added;
 }
 
+/** "Chưa rõ thời điểm": small cards joined like a stack of notifications (TL-19). */
 export function renderUnknown(list, cards) {
-  list.replaceChildren(...cards.map((card) => {
+  list.replaceChildren(...cards.map((card, i) => {
     const li = el('li');
+    li.style.setProperty('--i', Math.min(i, 12)); // stack cascade order
     const button = el('button', 'unknown-item');
     button.type = 'button';
     button.dataset.figureId = card.id;
-    button.append(el('span', 'unknown-item__name', card.name));
+    button.setAttribute('aria-label', `${card.name}, mở chi tiết`);
+    const img = portrait(card, button);
+    if (img) button.append(img);
+    const text = el('span', 'unknown-item__text');
+    text.append(el('span', 'unknown-item__name', card.name));
     const meta = card.kind === 'ruler' ? card.title : card.shortInfo;
-    if (meta) button.append(el('span', 'unknown-item__meta', meta));
+    if (meta) text.append(el('span', 'unknown-item__meta', meta));
+    button.append(text);
     li.append(button);
     return li;
   }));

@@ -53,6 +53,9 @@
                     <h1>Các vua, chúa và danh nhân Việt Nam theo dòng thời gian</h1>
                     <p>Sắp xếp theo năm lên ngôi (với vua, chúa) hoặc năm sinh (với danh nhân). Chọn một thẻ để xem chi tiết.</p>
                 </div>
+                <div class="reading-chip" id="reading-chip" aria-hidden="true">
+                    <div class="reading-chip__box"><span class="reading-chip__year"></span><span class="reading-chip__ruler"></span></div>
+                </div>
                 <ol class="track" id="track" aria-label="Dòng thời gian"></ol>
                 <div id="timeline-status" aria-live="polite"></div>
                 <div class="sentinel" id="sentinel" aria-hidden="true"></div>

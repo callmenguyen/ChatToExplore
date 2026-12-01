@@ -36,7 +36,6 @@ button { font: inherit; }
 }
 .btn--primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 .btn--primary:active { background: var(--color-primary-active); }
-.sidebar-toggle { display: none; }
 
 /* layout */
 .layout {
@@ -44,29 +43,46 @@ button { font: inherit; }
   min-height: calc(100vh - var(--nav-height));
 }
 
-/* left list: people without a usable date */
+/* "Chưa rõ thời điểm" (TL-19): toggled from the nav; a joined stack of small cards on the page background */
+.layout--unknown-hidden { grid-template-columns: minmax(0, 1fr); }
+.layout--unknown-hidden .sidebar { display: none; }
+.layout--unknown-hidden.layout--detail { grid-template-columns: minmax(0, 1fr) var(--detail-width); }
 .sidebar {
   position: sticky; top: var(--nav-height); align-self: start;
   height: calc(100vh - var(--nav-height)); overflow-y: auto;
   padding: var(--space-lg) var(--space-md);
-  border-right: 1px solid var(--color-hairline); background: var(--color-surface-soft);
 }
 .sidebar__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-xs); }
 .sidebar__title { margin: 0 0 var(--space-xxs); font: 400 var(--text-title-md) / var(--leading-title-md) var(--font-display); color: var(--color-ink); }
 .sidebar__note { margin: 0 0 var(--space-md); font-size: var(--text-caption); color: var(--color-muted); }
 .sidebar__close { display: none; }
-.unknown-list { list-style: none; margin: 0; padding: 0; }
-.unknown-item {
-  display: block; width: 100%; text-align: left; cursor: pointer;
-  padding: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xxs);
-  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-ink);
+.unknown-list {
+  list-style: none; margin: 0; padding: 0;
+  border-radius: var(--radius-lg); background: var(--color-surface-card);
+  border: 1px solid var(--color-hairline); box-shadow: var(--shadow-card); overflow: hidden;
 }
-.unknown-item:hover { background: var(--color-surface-card); }
+.unknown-list li + li { border-top: 1px solid var(--color-hairline); }
+.unknown-item {
+  display: flex; align-items: center; gap: var(--space-sm); width: 100%; text-align: left; cursor: pointer;
+  padding: var(--space-xs) var(--space-sm); border: 0; background: transparent; color: var(--color-ink);
+}
+.unknown-item:hover { background: var(--color-surface-soft); }
+.unknown-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.unknown-item .portrait { width: var(--portrait-unknown); height: var(--portrait-unknown); }
+.unknown-item__text { min-width: 0; }
 .unknown-item__name { display: block; font-family: var(--font-display); font-size: var(--text-title-sm); }
-.unknown-item__meta { display: block; font-size: var(--text-caption); color: var(--color-muted-on-card); }
+.unknown-item__meta {
+  display: block; font-size: var(--text-caption); color: var(--color-muted-on-card);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sidebar-toggle[aria-expanded="true"] { background: var(--color-surface-card); border-color: var(--color-muted-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar.is-open .unknown-list li { animation: stack-in var(--motion-reveal) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
+  @keyframes stack-in { from { opacity: 0; transform: translateY(-10px); } }
+}
 
-/* timeline */
-.timeline { padding: var(--space-xl) var(--space-lg) var(--space-xxl); }
+/* timeline: the axis fills with lacquer red up to the reading line (TL-18) */
+.timeline { padding: var(--space-xl) var(--space-lg) var(--space-xxl); overflow-x: clip; }
 .timeline__inner { max-width: var(--timeline-max); margin: 0 auto; position: relative; }
 .timeline__intro { margin: 0 0 var(--space-xl) var(--year-column); max-width: 60ch; }
 .timeline__intro h1 {
@@ -75,43 +91,72 @@ button { font: inherit; }
 }
 .timeline__intro p { margin: 0; color: var(--color-muted); }
 .track { position: relative; list-style: none; margin: 0; padding: 0; }
-.track::before { /* the axis */
-  content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--year-column) - var(--space-md));
-  width: 1px; background: var(--color-hairline);
+.track::before, .track::after { /* the axis, and its filled part */
+  content: ""; position: absolute; top: 0; left: calc(var(--year-column) - var(--space-md) - var(--axis-width) / 2);
+  width: var(--axis-width); border-radius: var(--radius-pill);
 }
-.entry { position: relative; padding-left: var(--year-column); margin-bottom: var(--space-md); }
+.track::before { bottom: 0; background: var(--color-hairline); }
+.track::after { height: var(--axis-fill, 0); background: linear-gradient(var(--color-ruler-gold), var(--color-primary)); }
+
+/* sticky chip: the year and reign at the reading position */
+.reading-chip { position: sticky; top: calc(var(--nav-height) + var(--space-sm)); z-index: 6; height: 0; }
+.reading-chip__box {
+  display: inline-flex; align-items: baseline; gap: var(--space-xs); max-width: var(--reading-chip-max);
+  padding: var(--space-xxs) var(--space-sm); border-radius: var(--radius-pill);
+  background: var(--color-surface-dark); color: var(--color-on-dark); box-shadow: var(--shadow-panel);
+  opacity: 0; transform: translateY(-6px); pointer-events: none;
+}
+.reading-chip.is-shown .reading-chip__box { opacity: 1; transform: none; }
+.reading-chip__year { font: 400 var(--text-title-sm) / var(--leading-title-sm) var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reading-chip__ruler { font-size: var(--text-caption); color: var(--color-muted-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reading-chip__ruler:empty { display: none; }
+
+.entry { position: relative; padding: 0 0 var(--gap-after-figure) var(--year-column); }
+.entry--ruler { padding-bottom: var(--gap-after-ruler); }
 .entry__year {
-  position: absolute; left: 0; top: var(--space-md); width: calc(var(--year-column) - var(--space-xl));
-  text-align: right; font-size: var(--text-caption-upper); font-weight: 500; letter-spacing: var(--tracking-caption-upper);
-  color: var(--color-muted); font-variant-numeric: tabular-nums;
+  position: absolute; left: 0; top: var(--space-xs); width: calc(var(--year-column) - var(--space-xl));
+  text-align: right; font: 400 var(--text-title-sm) / var(--leading-title-sm) var(--font-display);
+  color: var(--color-ink); font-variant-numeric: tabular-nums;
 }
+.entry--ruler .entry__year { top: calc(var(--ruler-band) + var(--space-sm)); color: var(--color-primary); }
 .entry__year::after { /* dot on the axis at each new year */
-  content: ""; position: absolute; top: 3px; right: calc(var(--space-md) * -1 - var(--axis-dot) / 2 - 0.5px);
+  content: ""; position: absolute; top: 6px; right: calc(var(--space-md) * -1 - var(--axis-dot) / 2 - 0.5px);
   width: var(--axis-dot); height: var(--axis-dot); border-radius: var(--radius-pill);
   background: var(--color-canvas); border: 2px solid var(--color-muted-soft);
 }
+.entry--ruler .entry__year::after { background: var(--color-primary); border-color: var(--color-ruler-gold); transform: rotate(45deg); border-radius: 2px; }
+
+/* reign group (TL-17): figures after a ruler hang from a bronze rail under that ruler's card */
+.entry--in-reign { padding-left: calc(var(--year-column) + var(--reign-indent)); }
+.entry--in-reign::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--year-column) + var(--reign-indent) / 2);
+  width: 2px; background: var(--color-ruler-gold); opacity: 0.55;
+}
+.entry--in-reign:not(:has(+ .entry--in-reign))::before { bottom: calc(100% - var(--space-xxs) - var(--portrait-figure) / 2 - 2px); }
+.entry--ruler:has(+ .entry--in-reign)::after { /* joins the ruler card to its first figure */
+  content: ""; position: absolute; bottom: 0; height: var(--gap-after-ruler); left: calc(var(--year-column) + var(--reign-indent) / 2);
+  width: 2px; background: var(--color-ruler-gold); opacity: 0.55;
+}
+
+.entry--in-reign .card--figure::before { /* tick from the rail to the card */
+  content: ""; position: absolute; top: 50%; left: calc(var(--reign-indent) / -2 + 1px);
+  width: calc(var(--reign-indent) / 2 - 1px); height: 2px; background: var(--color-ruler-gold); opacity: 0.55;
+}
+
+/* round portraits; no image means no image area at all (TL-15) */
+.portrait {
+  display: block; flex: none; border-radius: var(--radius-pill); object-fit: cover; object-position: center top;
+  background: var(--color-surface-cream-strong);
+}
 
 /* cards */
-.card {
-  display: grid; grid-template-columns: var(--thumb-size) minmax(0, 1fr); gap: var(--space-md);
-  padding: var(--space-md); border-radius: var(--radius-lg);
-  background: var(--color-surface-card); border: 1px solid var(--color-hairline);
-  color: var(--color-ink); cursor: pointer; text-align: left; width: 100%;
-}
+.card { position: relative; color: var(--color-ink); cursor: pointer; text-align: left; }
 .card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.card__thumb {
-  width: var(--thumb-size); height: var(--thumb-size); border-radius: var(--radius-md);
-  object-fit: cover; background: var(--color-surface-cream-strong);
-}
-.card__thumb--empty { display: grid; place-items: center; color: var(--color-muted-on-card); }
-.card__thumb--empty svg { width: 60%; height: 60%; }
-.card__kind { display: block; font-size: var(--text-caption); font-weight: 500; color: var(--color-muted-on-card); }
-.card__name {
-  margin: 0; font: 400 var(--text-title-lg) / var(--leading-title-lg) var(--font-display); color: var(--color-ink);
-}
-.card__years { margin: var(--space-xxs) 0 0; font-size: var(--text-body-sm); color: var(--color-muted-on-card); font-variant-numeric: tabular-nums; }
+.card__kind { display: block; font-size: var(--text-caption); font-weight: 500; color: var(--color-primary); }
+.card__name { margin: 0; color: var(--color-ink); }
+.card__years { margin: var(--space-xxs) 0 0; font-size: var(--text-caption); color: var(--color-muted-on-card); font-variant-numeric: tabular-nums; }
 .card__info {
-  margin: var(--space-xs) 0 0; font-size: var(--text-body-sm); color: var(--color-body);
+  margin: var(--space-xxs) 0 0; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .badge-legendary {
@@ -121,23 +166,65 @@ button { font: inherit; }
   font: 500 var(--text-caption) / var(--leading-caption) var(--font-ui);
 }
 
-/* ruler card ("thẻ nguyên thủ"): lacquer band, bronze rule under the name, title in primary */
+/* ruler card ("thẻ nguyên thủ"): lacquer band, round portrait in a bronze ring */
 .card--ruler {
-  position: relative; overflow: hidden; padding-top: calc(var(--space-md) + var(--ruler-band));
-  background: var(--color-ruler-surface); border-color: var(--color-hairline);
+  display: grid; grid-template-columns: var(--portrait-ruler) minmax(0, 1fr); gap: var(--space-md); align-items: center;
+  padding: calc(var(--space-sm) + var(--ruler-band)) var(--space-md) var(--space-sm) var(--space-sm);
+  border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--color-ruler-surface); border: 1px solid var(--color-hairline);
 }
+.card--ruler.has-no-image { grid-template-columns: minmax(0, 1fr); padding-left: var(--space-md); }
 .card--ruler::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--ruler-band); background: var(--color-ruler-band);
 }
-.card--ruler .card__kind { color: var(--color-primary); }
-.card--ruler .card__name { padding-bottom: var(--space-xxs); border-bottom: 1px solid var(--color-ruler-gold); }
-.card--ruler .card__years { color: var(--color-muted); }
-.card__reign { margin: var(--space-xs) 0 0; font-size: var(--text-body-sm); font-weight: 500; color: var(--color-body-strong); }
+.card--ruler .portrait { /* inset by the bronze ring so the ring fits the column */
+  width: calc(var(--portrait-ruler) - 8px); height: calc(var(--portrait-ruler) - 8px); margin: 4px;
+  box-shadow: 0 0 0 2px var(--color-ruler-surface), 0 0 0 4px var(--color-ruler-gold);
+}
+.card--ruler .card__name {
+  font: 400 var(--text-title-md) / var(--leading-title-md) var(--font-display);
+  padding-bottom: 2px; border-bottom: 1px solid var(--color-ruler-gold);
+}
+.card__reign { margin: var(--space-xxs) 0 0; font-size: var(--text-body-sm); font-weight: 500; color: var(--color-body-strong); font-variant-numeric: tabular-nums; }
+
+/* figure card ("thẻ danh nhân"): portrait + name; years and short info open on hover or focus (TL-16) */
+.card--figure {
+  display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%;
+  padding: var(--space-xxs) var(--space-md) var(--space-xxs) var(--space-xxs);
+  border-radius: var(--radius-pill); background: var(--color-surface-card); border: 1px solid var(--color-hairline);
+}
+.card--figure.has-no-image { padding-left: var(--space-md); min-height: calc(var(--portrait-figure) + 2 * var(--space-xxs) + 2px); }
+.card--figure .portrait { width: var(--portrait-figure); height: var(--portrait-figure); }
+.card--figure .card__name { font: 400 var(--text-body-sm) / var(--leading-title-sm) var(--font-display); }
+.card--figure .badge-legendary { margin-left: var(--space-xxs); padding: 0 var(--space-xs); }
+.card__more {
+  position: absolute; z-index: 4; left: 0; top: calc(100% + var(--space-xxs));
+  width: min(var(--figure-pop-width), calc(100vw - var(--year-column) - var(--reign-indent) - 2 * var(--space-lg)));
+  padding: var(--space-sm); border-radius: var(--radius-lg);
+  background: var(--color-canvas); border: 1px solid var(--color-hairline); box-shadow: var(--shadow-card);
+  visibility: hidden; opacity: 0; transform: translateY(-4px) scale(0.98); transform-origin: top left;
+}
+.card__more:not(:has(p)) { display: none; }
+.card__more-inner > :first-child { margin-top: 0; }
+.card--figure:hover, .card--figure:focus-visible { z-index: 5; background: var(--color-canvas); border-color: var(--color-muted-soft); }
+.card--figure:hover .card__more, .card--figure:focus-visible .card__more { visibility: visible; opacity: 1; transform: none; }
+.entry:has(.card--figure:hover, .card--figure:focus-visible) { z-index: 5; }
 
 /* scroll_to highlight (2 s), also used for the unknown list */
 .is-highlighted { box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 7px var(--color-focus-ring); }
+
 @media (prefers-reduced-motion: no-preference) {
-  .card, .unknown-item { transition: box-shadow 200ms ease; }
+  .card, .unknown-item { transition: box-shadow var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) ease; }
+  .card--ruler:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+  .card--figure .portrait { transition: transform var(--motion-fast) var(--ease-out); }
+  .card--figure:hover .portrait, .card--figure:focus-visible .portrait { transform: scale(1.12); }
+  .card__more { transition: opacity var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out), visibility 0s linear var(--motion-fast); }
+  .card--figure:hover .card__more, .card--figure:focus-visible .card__more { transition-delay: 0s; }
+  .reading-chip__box { transition: opacity var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out); }
+  /* entries reveal as they scroll in: rulers rise, figures slide out from the reign rail */
+  .fx-reveal .entry { opacity: 0; transform: translateY(14px); transition: opacity var(--motion-reveal) ease var(--reveal-delay, 0s), transform var(--motion-reveal) var(--ease-out) var(--reveal-delay, 0s); }
+  .fx-reveal .entry--figure { transform: translateX(-12px); }
+  .fx-reveal .entry.is-revealed { opacity: 1; transform: none; }
 }
 
 /* states */
@@ -200,22 +287,20 @@ button { font: inherit; }
 .btn:disabled { background: var(--color-primary-disabled); border-color: var(--color-primary-disabled); color: var(--color-muted); cursor: not-allowed; pointer-events: none; }
 
 @media (max-width: 768px) {
-  :root { --year-column: 72px; --thumb-size: 56px; }
+  :root { --year-column: 72px; --portrait-ruler: 64px; --reign-indent: 24px; }
   .topnav { padding: 0 var(--space-md); gap: var(--space-sm); }
   .topnav__user { display: none; }
-  .sidebar-toggle { display: inline-flex; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; inset: var(--nav-height) 0 0 0; z-index: 30; height: auto;
-    transform: translateX(-100%); visibility: hidden; border-right: 0;
+    transform: translateX(-100%); visibility: hidden; background: var(--color-canvas);
   }
   .sidebar.is-open { transform: none; visibility: visible; }
   .sidebar__close { display: inline-flex; }
   .timeline { padding: var(--space-lg) var(--space-sm) var(--space-xxl); }
   .timeline__intro { margin-left: 0; }
-  .card { padding: var(--space-sm); gap: var(--space-sm); }
-  .card--ruler { padding-top: calc(var(--space-sm) + var(--ruler-band)); }
-  .card__name { font-size: var(--text-title-md); }
+  .card--ruler { gap: var(--space-sm); padding-right: var(--space-sm); }
+  .card--ruler .card__name { font-size: var(--text-title-sm); }
   .layout--detail { grid-template-columns: minmax(0, 1fr); }
   .detail { position: fixed; inset: var(--nav-height) 0 0 0; z-index: 40; height: auto; border-left: 0; }
   .detail__body { padding: var(--space-md); }
