@@ -43,6 +43,7 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `embedding.maxTexts` | int | embedding-service | maximum number of texts per `EMBED_REQ` |
 | `embedding.device` | string | embedding-service | PyTorch device (e.g. `cpu`, `cuda`, `mps`) |
 | `seeder.figuresFile` | path | seeder | dataset to load (relative to the directory of `config.json`) |
+| `seeder.embeddingsFile` | path | seeder | precomputed vectors reused for unchanged texts (ADR 0017; relative to the directory of `config.json`) |
 | `seeder.db.host`, `seeder.db.port`, `seeder.db.name` | string/int/string | seeder | MySQL location |
 | `seeder.db.user` | string | seeder | MySQL user: `app_rw` |
 | `seeder.embedding.host`, `seeder.embedding.port` | string/int | seeder | embedding-service address |
@@ -61,6 +62,9 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.session.timeoutMinutes` | int | web | server session timeout |
 
 ## Secrets (`.env`)
+
+Create or complete it with `scripts/setup-env.sh` (random passwords for the required keys, prompts for the
+optional ones, never overwrites, never prints values). `docker compose` reads `.env` from the repository root.
 
 | Variable | Used by | Meaning |
 |---|---|---|

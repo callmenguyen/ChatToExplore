@@ -16,7 +16,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 - RAG: MySQL FULLTEXT + bge-m3 vectors in MySQL ranked in memory, RRF merge — [0006](docs/decisions/0006-rag-on-mysql.md). No vector DB, no Redis vector search.
 - chat-service reads MySQL as `chat_ro` (SELECT only) — [0007](docs/decisions/0007-chat-service-reads-mysql-readonly.md).
 - Caching: Redis cache-aside + IndexedDB, keys include `dataset_version`; infinite scroll with keyset cursor, **no pagination UI** — [0008](docs/decisions/0008-caching.md).
-- Data: Python crawler, Flyway container, Python seeder — [0009](docs/decisions/0009-data-pipeline-tools.md).
+- Data: Python crawler, Flyway container, Python seeder — [0009](docs/decisions/0009-data-pipeline-tools.md); precomputed embeddings committed with the dataset — [0017](docs/decisions/0017-precomputed-embeddings.md).
 - Frontend: JSP shell + vanilla ES modules, no bundler/framework; WebSocket JSR-356 — [0010](docs/decisions/0010-frontend.md).
 - Identity only in `web` (BCrypt, server session); internal services trust `web` on the private network — [0011](docs/decisions/0011-identity-and-service-trust.md).
 - Business: figures are read-only shared data; add/edit is **locked** (403 `feature_locked`), not deleted. Every ruler is included regardless of historical merit.
@@ -32,6 +32,9 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 
 ```bash
 mvn -B verify                                       # all Java modules (root aggregator) — build + tests; db/ tests need Docker
+scripts/setup-env.sh                                # create/complete .env (random passwords; never overwrites)
+docker compose up --build -d --wait                 # whole stack (needs .env); only web publishes :8080
+docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/figure-embeddings.json  # after a re-seed of a new dataset (ADR 0017)
 mvn -B -f legacy/chat_executor/pom.xml verify       # legacy chat executor (Java 11, removed by #26)
 uv sync --frozen --all-packages                     # Python workspace (uv.lock is committed)
 uv run --package <name> pytest                      # Python tests per package (run from the package dir)

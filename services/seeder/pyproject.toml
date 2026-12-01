@@ -11,6 +11,7 @@ dependencies = [
 
 [project.scripts]
 seed = "seeder.main:main"
+export-embeddings = "seeder.main:export_main"
 
 [dependency-groups]
 dev = ["pytest", "testcontainers[mysql]"]

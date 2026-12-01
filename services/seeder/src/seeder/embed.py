@@ -27,6 +27,7 @@ class TcpEmbedder:
         vectors: list[bytes] = []
         for start in range(0, len(texts), self.batch_size):
             vectors.extend(self._embed_batch(texts[start : start + self.batch_size]))
+            print(f"Embedded {len(vectors)}/{len(texts)} texts", flush=True)
         return vectors
 
     def _embed_batch(self, texts: list[str]) -> list[bytes]:

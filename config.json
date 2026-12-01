@@ -53,6 +53,7 @@
   },
   "seeder": {
     "figuresFile": "data/figures.json",
+    "embeddingsFile": "data/figure-embeddings.json",
     "db": {
       "host": "localhost",
       "port": 3306,

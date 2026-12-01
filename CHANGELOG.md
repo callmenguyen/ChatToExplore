@@ -27,6 +27,9 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Dataset `data/figures.json`: 147 rulers + 496 historical figures crawled from vi.wikipedia, Wikidata and Commons, with `data/crawl-report.md` (0 unresolved; CSV/Wikidata disagreements listed) ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
 
 - New home page: a public timeline of every ruler and figure in chronological order (rulers before figures in the same year), with ruler cards marked by a lacquer band and title, a "Truyền thuyết" badge, BCE years as "TCN", a "Chưa rõ thời điểm" list, infinite scroll without page numbers, an IndexedDB cache per dataset version and a "Thử lại" button when loading fails ([#19](https://github.com/callmenguyen/ChatToExplore/issues/19)).
+- `scripts/setup-env.sh` creates or completes `.env` (random passwords, optional LLM/Gemini keys, never overwrites or prints values) ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22)).
+- Fast first deploy: precomputed bge-m3 vectors in `data/figure-embeddings.json` are reused by the seeder for unchanged texts (`export-embeddings` regenerates them); the seeder prints embedding progress ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22), ADR 0017).
+- One-command start: `docker compose up --build` runs MySQL, Redis, Flyway migrations, embedding-service (bge-m3 cached in a volume), the seeder and `web`, in dependency order with healthchecks; only `web` publishes a port ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22)).
 
 ### Changed
 - Accounts: passwords are stored as BCrypt hashes (also on password change), registration rules per spec (username 3–50 `[a-zA-Z0-9_]`, full name 1–100, password 6 chars to 72 bytes), one message for any failed login, new session id on login, session cookie `HttpOnly; SameSite=Lax`, timeout from config ([#21](https://github.com/callmenguyen/ChatToExplore/issues/21)).
@@ -39,6 +42,8 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
 
 ### Fixed
+- `web` starts in a standalone Tomcat (Compose image): the connection pool names the MySQL driver class, which Tomcat does not auto-register from `WEB-INF/lib` ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22)).
+- The crawled dataset no longer overflows `figures.other_names` (long alias lists) and `figures.image_author` (long Commons attributions): both are `TEXT` now (migration V3) ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22)).
 - Vietnamese text sent from forms is stored correctly (requests are decoded as UTF-8) ([#21](https://github.com/callmenguyen/ChatToExplore/issues/21)).
 
 ### Security

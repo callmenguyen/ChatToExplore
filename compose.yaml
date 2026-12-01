@@ -1,0 +1,122 @@
+# ChatToExplore stack (Platform §2, §3.1). Usage: fill .env (see docs/configuration.md), then `docker compose up --build`.
+# Non-secret settings come from config.json (mounted read-only); the environment entries below only point
+# services at each other inside the Compose network. Secrets come from .env; a missing one stops `compose up`.
+
+x-config: &config
+  CONFIG_FILE: /app/config.json
+
+services:
+  mysql:
+    image: mysql:8.4
+    # FULLTEXT must index 1–2 letter Vietnamese syllables (ADR 0006)
+    command: ["--innodb-ft-min-token-size=1"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: chattoexplore
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: flyway/flyway:11
+    command: ["migrate"]
+    environment:
+      FLYWAY_URL: jdbc:mysql://mysql:3306/chattoexplore?allowPublicKeyRetrieval=true
+      FLYWAY_USER: root
+      FLYWAY_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      FLYWAY_PLACEHOLDERS_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
+      FLYWAY_PLACEHOLDERS_CHAT_RO_PASSWORD: ${DB_CHAT_RO_PASSWORD:?set DB_CHAT_RO_PASSWORD in .env}
+    volumes:
+      - ./db/migrations:/flyway/sql:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  embedding-service:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      args:
+        PACKAGE: embedding-service
+    command: ["embedding-service"]
+    environment:
+      <<: *config
+      EMBEDDING_HOST: 0.0.0.0
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - hf-cache:/home/app/.cache/huggingface   # bge-m3 (~2 GB) downloaded once
+    healthcheck:
+      test: ["CMD", "embedding-healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 20m   # first start downloads the model
+
+  seeder:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      args:
+        PACKAGE: seeder
+    command: ["seed"]
+    environment:
+      <<: *config
+      SEEDER_DB_HOST: mysql
+      SEEDER_EMBEDDING_HOST: embedding-service
+      DB_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./data:/app/data:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      embedding-service:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: services/web/Dockerfile
+    environment:
+      <<: *config
+      WEB_DB_HOST: mysql
+      WEB_REDIS_HOST: redis
+      WEB_CHAT_SERVICE_HOST: chat-service
+      DB_APP_RW_PASSWORD: ${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD in .env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    volumes:
+      - ./config.json:/app/config.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      seeder:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/api/dataset-version"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  mysql-data:
+  hf-cache:

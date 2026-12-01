@@ -56,7 +56,20 @@ ChatToExplore vận hành dựa trên sự kết hợp chặt chẽ giữa 3 b�
 - **Tải Model LLM**:
   Tải model [gemma-3-4b-it-Q4_0.gguf](https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/blob/main/gemma-3-4b-it-Q4_0.gguf) và đưa vào thư mục `legacy/chat_executor/models/`. Cấu hình file `.env` chứa API Key nếu có yêu cầu.
 
-### 2. Chạy chương trình
+### 2. Chạy bằng Docker Compose (khuyến nghị)
+
+```bash
+scripts/setup-env.sh                  # tạo .env: mật khẩu ngẫu nhiên + hỏi khoá LLM/Gemini (Enter để bỏ qua)
+docker compose up --build -d --wait   # mysql → migrate → embedding-service → seeder → web
+open http://localhost:8080/
+```
+- Lần đầu: embedding-service tải model bge-m3 (~2 GB, lưu trong volume `hf-cache`). Seeder dùng lại vector đã tính sẵn trong `data/figure-embeddings.json` ([ADR 0017](docs/decisions/0017-precomputed-embeddings.md)), nên chỉ mất vài giây; chỉ nhân vật mới hoặc đã sửa mới phải tính bằng bge-m3. Các lần sau seeder thấy dataset không đổi và thoát ngay.
+- Đổi dataset (`data/figures.json`): seed lại, rồi `docker compose run --rm -v "$PWD/data:/out" seeder export-embeddings --out /out/figure-embeddings.json` và commit file vector mới.
+- Chỉ `web` mở cổng (8080); các service khác chỉ nằm trong mạng nội bộ của Compose.
+- Thiếu khoá trong `.env` → `docker compose` dừng và in tên khoá.
+- Xoá dữ liệu để seed lại từ đầu: `docker compose down -v` (xoá cả MySQL và cache model).
+
+### 3. Chạy từng phần khi phát triển
 
 Do hệ thống hoạt động đa Executor, bạn cần thiết lập chạy lần lượt các quy trình sau mỗi khi start:
 
