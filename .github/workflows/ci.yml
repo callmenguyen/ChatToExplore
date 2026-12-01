@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CI: true
+jobs:
+  java:
+    name: Java build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Current layout; replaced by the multi-module build when services/ lands (ADR 0003).
+      - name: web
+        run: mvn -B verify
+      - name: chat executor (legacy)
+        run: mvn -B -f src/chat_executor/pom.xml verify
+  # python: uv run pytest per package — added with the first Python service
+  # e2e: browser tests are NOT run in CI without owner approval (Actions minutes)

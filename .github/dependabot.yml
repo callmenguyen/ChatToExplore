@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directories: ["/", "/src/chat_executor"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Tomcat 9 = javax.servlet 4.x; a major bump means the jakarta namespace (ADR 0002)
+      - dependency-name: "javax.servlet:javax.servlet-api"
+        update-types: ["version-update:semver-major"]
