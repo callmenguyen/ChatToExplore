@@ -1,8 +1,8 @@
-// Timeline motion (TL-18): axis filled up to the reading line, a sticky chip with the current year and ruler,
-// entries revealed as they scroll in. Also draws each ruler's reign line (sub-timeline) from its card down to the
+// Timeline motion (TL-18): axis filled up to the reading line, a sticky chip naming the reign(s) in progress
+// at that line (hidden between reigns), entries revealed as they scroll in. Also draws each ruler's reign line (sub-timeline) from its card down to the
 // position of its reign end, and lights a reign line while one of its cards is hovered or focused. With prefers-reduced-motion only the chip and the static fill remain.
 import { formatYear } from './years.js';
-import { axisFill, lastAtOrAbove, yearToY } from './timeline-model.js';
+import { axisFill, reignsAt, yearToY, yToYear } from './timeline-model.js';
 
 const READING_LINE = 0.4; // fraction of the viewport height
 
@@ -10,7 +10,8 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
   const chipYear = chip.querySelector('.reading-chip__year');
   const chipRuler = chip.querySelector('.reading-chip__ruler');
   let entries = [];
-  let offsets = null; // entry offsetTop values, rebuilt after layout changes
+  let points = null; // card boxes [{ year, top, bottom }], rebuilt after layout changes
+  let reigns = []; // [{ name, start, end }] of the loaded ruler cards
   let frame = 0;
   const layer = document.createElement('div');
   layer.className = 'reign-layer';
@@ -19,9 +20,11 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
 
   /** Reign lines depend on card positions: redrawn whenever the layout changed. */
   function drawReigns() {
-    const points = entries.map((e) => ({ year: Number(e.dataset.year), top: e.offsetTop, bottom: e.offsetTop + e.offsetHeight }));
+    points = entries.map((e) => ({ year: Number(e.dataset.year), top: e.offsetTop, bottom: e.offsetTop + e.offsetHeight }));
+    const rulers = entries.filter((e) => e.dataset.reignEnd !== undefined);
+    reigns = rulers.map((e) => ({ name: e.querySelector('.card__name').textContent, start: Number(e.dataset.year), end: Number(e.dataset.reignEnd) }));
     layer.style.top = `${track.offsetTop}px`;
-    layer.replaceChildren(...entries.filter((e) => e.dataset.reignEnd !== undefined).flatMap((e) => {
+    layer.replaceChildren(...rulers.flatMap((e) => {
       const top = e.offsetTop + e.offsetHeight / 2;
       const bottom = yearToY(points, Number(e.dataset.reignEnd));
       if (bottom - top < 2) return [];
@@ -31,6 +34,11 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
       line.style.setProperty('--lane', e.style.getPropertyValue('--lane'));
       line.style.top = `${top}px`;
       line.style.height = `${bottom - top}px`;
+      // end of reign, shown only while the reign is highlighted (the start is the ruler card's own year label)
+      const label = document.createElement('span');
+      label.className = 'reign-line__label';
+      label.textContent = `Hết trị vì ${formatYear(Number(e.dataset.reignEnd))}`;
+      line.append(label);
       return [line];
     }));
   }
@@ -39,6 +47,7 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
     const id = target.closest?.('.entry')?.dataset.reignId;
     if (!id) return;
     layer.querySelector(`[data-reign-id="${id}"]`)?.classList.toggle('is-active', on);
+    layer.classList.toggle('has-active', on); // other reign lines dim
     track.querySelectorAll(`.entry[data-reign-id="${id}"]`).forEach((e) => e.classList.toggle('is-reign-active', on));
   }
   for (const [type, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) {
@@ -60,16 +69,14 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
     const line = window.innerHeight * READING_LINE;
     track.style.setProperty('--axis-fill', `${axisFill(box.top, box.height, line)}px`);
     if (!entries.length) return;
-    if (!offsets) {
-      offsets = entries.map((e) => e.offsetTop);
-      drawReigns();
-    }
-    const i = lastAtOrAbove(offsets, line - box.top);
-    const entry = entries[Math.max(i, 0)];
-    // shown only once the track has scrolled under the stuck chip, so it never covers the first year label
-    chip.classList.toggle('is-shown', i >= 0 && box.top < chip.getBoundingClientRect().top - 1);
-    chipYear.textContent = formatYear(Number(entry.dataset.year));
-    chipRuler.textContent = entry.dataset.ruler ? `Thời ${entry.dataset.ruler}` : '';
+    if (!points) drawReigns();
+    const year = yToYear(points, line - box.top);
+    const inProgress = reignsAt(reigns, year);
+    // only inside a reign, and only once the track has scrolled under the stuck chip (never over the first label)
+    chip.classList.toggle('is-shown', inProgress.length > 0 && box.top < chip.getBoundingClientRect().top - 1);
+    if (!inProgress.length) return;
+    chipYear.textContent = formatYear(Math.round(year) || 1); // there is no year 0
+    chipRuler.textContent = `Thời ${[...new Set(inProgress.map((r) => r.name))].join(', ')}`; // co-rulers can share a name
   }
 
   function schedule() {
@@ -77,8 +84,8 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
   }
 
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', () => { offsets = null; schedule(); });
-  new ResizeObserver(() => { offsets = null; schedule(); }).observe(track);
+  window.addEventListener('resize', () => { points = null; schedule(); });
+  new ResizeObserver(() => { points = null; schedule(); }).observe(track);
 
   return {
     /** New entries were appended: reveal them in a short cascade and refresh the reading position. */
@@ -90,7 +97,7 @@ export function createTimelineFx({ track, chip, reduceMotion }) {
         }
       });
       entries = entries.concat(newEntries);
-      offsets = null;
+      points = null;
       schedule();
     },
     /** A card is about to be scrolled to: show it at once instead of waiting for the reveal. */

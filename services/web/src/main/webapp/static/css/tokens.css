@@ -27,6 +27,9 @@
   --color-legendary-surface: #f3e3b5;
   --color-legendary-ink: #6b4e0f;
   --color-focus-ring: rgba(140, 47, 35, 0.15);
+  --color-reign-active: #0f7b6c;               /* jade: a highlighted reign line, unlike any other mark on the page */
+  --color-reign-active-glow: rgba(15, 123, 108, 0.22);
+  --color-reign-active-wash: rgba(15, 123, 108, 0.07);
   --color-scrim: rgba(24, 23, 21, 0.4);
 
   /* type families */
@@ -73,12 +76,13 @@
   --unknown-indent: 28px;
   --reign-lanes: 6;            /* most reigns at once in the dataset (Lê, Mạc, Trịnh, Nguyễn lords) */
   --reign-lane-width: 10px;
+  --reign-active-width: 8px;   /* highlighted reign line */
   --reign-gutter: calc(var(--reign-lanes) * var(--reign-lane-width) + var(--space-sm)); /* lanes between axis and cards */      /* child cards under "Chưa rõ thời điểm" */
   --ruler-band: 4px;
   --axis-dot: 11px;
   --axis-width: 3px;
   --figure-pop-width: 320px;
-  --reading-chip-max: 360px;
+  --reading-chip-max: 560px;
   --shadow-card: 0 6px 18px rgba(24, 23, 21, 0.12);
   --motion-fast: 180ms;
   --motion-reveal: 520ms;
