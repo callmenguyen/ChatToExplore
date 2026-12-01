@@ -20,6 +20,9 @@
             Chưa rõ thời điểm
         </button>
         <p class="topnav__brand">ChatToExplore</p>
+        <span class="locked" title="Tính năng đang tạm khóa">
+            <button type="button" class="btn" disabled aria-describedby="locked-note">Thêm danh nhân</button>
+        </span>
         <c:choose>
             <c:when test="${not empty sessionScope.username}">
                 <span class="topnav__user"><c:out value="${sessionScope.fullName}" /></span>
@@ -53,6 +56,17 @@
                 <div class="sentinel" id="sentinel" aria-hidden="true"></div>
             </div>
         </main>
+
+        <aside class="detail" id="detail" aria-labelledby="detail-name" hidden>
+            <div class="detail__bar">
+                <span class="locked" title="Tính năng đang tạm khóa">
+                    <button type="button" class="btn" disabled aria-describedby="locked-note">Sửa</button>
+                </span>
+                <button type="button" class="btn detail__close" id="detail-close" aria-label="Đóng thông tin chi tiết">×</button>
+            </div>
+            <div class="detail__body" id="detail-body" tabindex="-1" aria-live="polite"></div>
+        </aside>
     </div>
+    <p class="visually-hidden" id="locked-note">Tính năng đang tạm khóa</p>
 </body>
 </html>

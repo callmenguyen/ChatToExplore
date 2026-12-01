@@ -3,10 +3,8 @@ package model.bo;
 import config.AppConfig;
 import config.ChatServiceSettings;
 import model.dao.ChatDAO;
-import model.dao.FlagDAO;
 import model.dto.ChatRequest;
 import model.dto.ChatResult;
-import model.dto.FigureDTO;
 import model.dto.Action;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,10 +32,7 @@ public class ChatBO {
         String getPrompt(String context, String user_question);
     }
 
-    private final FigureBO figureBO = FigureBO.getInstance();
-    
     private ChatDAO chatDAO;
-    private FlagDAO flagDAO;
     private static final String DEFAULT_SYSTEM_PROMPT = 
         "Bạn là trợ lý AI thông minh chuyên về lịch sử Việt Nam. " +
         "Hãy trả lời các câu hỏi về lịch sử, nhân vật, sự kiện lịch sử Việt Nam một cách chính xác, " +
@@ -115,7 +110,6 @@ public class ChatBO {
     
     public ChatBO() {
         this.chatDAO = new ChatDAO();
-        this.flagDAO = new FlagDAO();
     }
     
     /**
@@ -165,9 +159,8 @@ public class ChatBO {
         
         ChatRequest request = new ChatRequest(username, systemPrompt, conversation, userMessage, agentUserMessage, temperature);
 
-        // Đọc cờ figure flag
-        boolean figureFlag = flagDAO.isFlagEnabled(username, "figure_flag");
-        request.figureFlag = figureFlag;
+        // Saving figures from the chat is locked (FigureDetail §4); the legacy flag stays off.
+        request.figureFlag = false;
         
         System.out.println("[ChatBO] Submitting question for user: " + username);
         
@@ -180,49 +173,7 @@ public class ChatBO {
      * @return ChatResult với status: 1=success, 0=pending, -1=error, -2=not found
      */
     public ChatResult pollResult(String username, String userMessage) {
-        ChatResult result = sendLoadCommand(username, userMessage);
-
-        if (result != null && result.getStatus() == 1) {
-            if (result.isFigureFlag()) {
-                flagDAO.enableFlag(username, "figure_flag");
-                System.out.println("FIGURE FLAG ĐÃ ĐƯỢC BẬT CHO USER " + username);
-            } else {
-                flagDAO.disableFlag(username, "figure_flag");
-                System.out.println("FIGURE FLAG ĐÃ ĐƯỢC TẮT CHO USER " + username);
-            }
-
-            // Kiểm tra Figure.
-            FigureDTO figureDTO = result.getFigureDTO();
-            if (figureDTO != null && !figureDTO.isEmpty) {
-                // Lưu Figure
-                String createResult = figureBO.createUserFigure(
-                    username,
-                    figureDTO.getName(),
-                    figureDTO.getBorn(),
-                    figureDTO.getDied(),
-                    figureDTO.getShortInfo(),
-                    "",
-                    figureDTO.getHometown()
-                );
-                // Chỉ in ra phần "message" từ JSON trả về
-                String createMessage = extractMessageFromJson(createResult);
-                System.out.println(createMessage);
-                System.out.println("FIGURE ĐÃ ĐƯỢC LƯU CHO USER " + username);
-
-                // Lấy biến `success` từ JSON trả về. Nếu true thì yêu cầu tải lại trang,
-                // nếu false thì chỉ hiển thị message mà không yêu cầu reload.
-                boolean createSuccess = extractSuccessFromJson(createResult);
-                if (createSuccess) {
-                    result.setResponse(createMessage + " Vui lòng tải lại trang để xem nhân vật mới.");
-                } else {
-                    result.setResponse(createMessage);
-                }
-            } else {
-                System.out.println("KHÔNG CÓ FIGURE NÀO ĐỂ LƯU CHO USER " + username);
-            }
-        }
-
-        return result;
+        return sendLoadCommand(username, userMessage);
     }
 
     private static ArrayList<Action> parseResult(String response) {
@@ -256,46 +207,6 @@ public class ChatBO {
 
     }
 
-    /**
-     * Extract the `message` field from a simple JSON object like:
-     * {"success": true, "message": "...", "figureId": "..."}
-     * If no message field found, returns the original string.
-     */
-    private static String extractMessageFromJson(String json) {
-        if (json == null) return "";
-        try {
-            Pattern p = Pattern.compile("\"message\"\\s*:\\s*\"(.*?)\"", Pattern.DOTALL);
-            Matcher m = p.matcher(json);
-            if (m.find()) {
-                return m.group(1);
-            }
-        } catch (Exception e) {
-            // ignore and fall through
-        }
-        return json;
-    }
-
-    /**
-     * Extract the `success` boolean from a simple JSON object like:
-     * {"success": true, "message": "..."}
-     * Returns false if not found or parse error.
-     */
-    private static boolean extractSuccessFromJson(String json) {
-        if (json == null) return false;
-        try {
-            Pattern p = Pattern.compile("\"success\"\\s*:\\s*(true|false|\"true\"|\"false\"|1|0)", Pattern.CASE_INSENSITIVE);
-            Matcher m = p.matcher(json);
-            if (m.find()) {
-                String v = m.group(1).toLowerCase();
-                if (v.equals("true") || v.equals("\"true\"") || v.equals("1")) return true;
-                return false;
-            }
-        } catch (Exception e) {
-            // ignore
-        }
-        return false;
-    }
-    
     /**
      * Lưu kết quả thành công vào ChatDAO
      */

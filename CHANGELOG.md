@@ -31,13 +31,17 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 - Fast first deploy: precomputed bge-m3 vectors in `data/figure-embeddings.json` are reused by the seeder for unchanged texts (`export-embeddings` regenerates them); the seeder prints embedding progress ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22), ADR 0017).
 - One-command start: `docker compose up --build` runs MySQL, Redis, Flyway migrations, embedding-service (bge-m3 cached in a volume), the seeder and `web`, in dependency order with healthchecks; only `web` publishes a port ([#22](https://github.com/callmenguyen/ChatToExplore/issues/22)).
 
+- Detail pane: clicking a card or a "Chưa rõ thời điểm" entry opens the person's full record on the right (full screen on phones) — image with author/license/Commons credit, other names, years with precision, a labelled birth-year estimate, reign, dynasty, period, hometown, the sanitized detail text and Wikipedia/Wikidata links; closes with ×, Esc or Back and returns focus to the card; cached per dataset version; "Thử lại" on failure ([#20](https://github.com/callmenguyen/ChatToExplore/issues/20)).
+
 ### Changed
+- Adding and editing figures is locked: "Thêm danh nhân" and "Sửa" are shown disabled ("Tính năng đang tạm khóa"), and every figure write endpoint and the image upload answer 403 `feature_locked` ([#20](https://github.com/callmenguyen/ChatToExplore/issues/20)).
 - Accounts: passwords are stored as BCrypt hashes (also on password change), registration rules per spec (username 3–50 `[a-zA-Z0-9_]`, full name 1–100, password 6 chars to 72 bytes), one message for any failed login, new session id on login, session cookie `HttpOnly; SameSite=Lax`, timeout from config ([#21](https://github.com/callmenguyen/ChatToExplore/issues/21)).
 - Crawler: ruler short info drops Han-script parentheticals; impossible Wikidata years (outside the timeline range or death before birth) are ignored and reported instead of aborting the crawl; an override's `wiki_url` is fetched; Wikimedia User-Agent names the project repository ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
 
 ### Removed
+- Server code for per-user figures and chat flags (`FigureServlet`, `ImageUploadServlet`, `FigureBO`, `FigureDAO`, `FlagDAO`, `UserFigure`); the old chat no longer saves figures ([#20](https://github.com/callmenguyen/ChatToExplore/issues/20)).
 - Add/edit figure forms on the home page (editing is locked for shared figures) and the old chat widget, which returns with the new chat panel in #27 ([#19](https://github.com/callmenguyen/ChatToExplore/issues/19)).
 - `database.sql`, the old `user_figures`/`flags` tables and the three default figures inserted at startup; `users.password`/`fullName` are now `password_hash`/`full_name` (fresh database, no data migration) ([#15](https://github.com/callmenguyen/ChatToExplore/issues/15)).
 

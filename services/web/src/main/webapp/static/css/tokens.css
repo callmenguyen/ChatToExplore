@@ -69,5 +69,8 @@
   --thumb-size: 72px;
   --ruler-band: 4px;
   --axis-dot: 11px;
+  --detail-width: clamp(380px, 40vw, 720px); /* FigureDetail §2: ~40% of the screen on desktop */
+  --detail-image-max: 420px;
+  --prose-max: 72ch; /* DESIGN.md: detail pane line length */
   --breakpoint-mobile: 768px; /* documentation only: media queries cannot read variables */
 }
