@@ -24,7 +24,10 @@ All notable changes to ChatToExplore are documented here. Format: [Keep a Change
 
 - Public read API in `web`: `GET /api/dataset-version`, `/api/figures?after=<year>:<id>&limit=<n>` (keyset order anchor year → rulers first → id, no pagination), `/api/figures/unknown`, `/api/figures/{id}`; Redis cache-aside with dataset-versioned keys, MySQL fallback with a warning when Redis is down ([#18](https://github.com/callmenguyen/ChatToExplore/issues/18)).
 
+- Dataset `data/figures.json`: 147 rulers + 496 historical figures crawled from vi.wikipedia, Wikidata and Commons, with `data/crawl-report.md` (0 unresolved; CSV/Wikidata disagreements listed) ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
+
 ### Changed
+- Crawler: ruler short info drops Han-script parentheticals; impossible Wikidata years (outside the timeline range or death before birth) are ignored and reported instead of aborting the crawl; an override's `wiki_url` is fetched; Wikimedia User-Agent names the project repository ([#14](https://github.com/callmenguyen/ChatToExplore/issues/14)).
 - `web` reads its database and chat-backend settings from `config.json` + `.env` (connects as `app_rw` through a HikariCP pool) and no longer creates the schema at startup ([#11](https://github.com/callmenguyen/ChatToExplore/issues/11)).
 - Repository layout: `services/web` (Maven module under a root aggregator, Java 21), `services/search-service` (uv workspace member), `legacy/chat_executor` (outside the build). Run commands updated in README ([#10](https://github.com/callmenguyen/ChatToExplore/issues/10)).
 

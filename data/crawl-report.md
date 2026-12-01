@@ -1,0 +1,478 @@
+# Crawl Report
+
+## Summary
+- Rulers: 147
+- Figures: 496
+- Total records: 643
+- Unresolved: 0
+- Conflicts: 111
+- Warnings: 351
+
+## Unresolved
+- None
+
+## Conflicts
+- `nguyen_thu:19`: death year: CSV -179 vs Wikidata -207
+- `nguyen_thu:21`: death year: CSV -124 vs Wikidata -125
+- `nguyen_thu:29`: death year: CSV 602 vs Wikidata 606
+- `nguyen_thu:30`: death year: CSV 722 vs Wikidata 723
+- `nguyen_thu:37`: birth year: CSV 898 vs Wikidata 897
+- `nguyen_thu:63`: death year: CSV 1394 vs Wikidata 1395
+- `nguyen_thu:67`: death year: CSV 1413 vs Wikidata 1400
+- `nguyen_thu:70`: death year: CSV 1410 vs Wikidata 1409
+- `nguyen_thu:72`: birth year: CSV 1385 vs Wikidata 1384
+- `nguyen_thu:86`: death year: CSV 1561 vs Wikidata 1564
+- `nguyen_thu:93`: birth year: CSV 1514 vs Wikidata 1515
+- `nguyen_thu:104`: birth year: CSV 1700 vs Wikidata 1709
+- `nguyen_thu:108`: birth year: CSV 1766 vs Wikidata 1765
+- `nguyen_thu:111`: death year: CSV 1657 vs Wikidata 1654
+- `nguyen_thu:131`: birth year: CSV 1753 vs Wikidata 1752
+- `danh_nhan:1`: Wikidata birth 2825 ignored: outside [-3000, 2026]
+- `danh_nhan:1`: Wikidata death 2520 ignored: outside [-3000, 2026]
+- `danh_nhan:6`: death year: CSV -111 vs Wikidata -110
+- `danh_nhan:7`: death year: CSV 40 vs Wikidata 39
+- `danh_nhan:17`: birth century: CSV 9 vs Wikidata 8
+- `danh_nhan:27`: birth year: CSV 915 vs Wikidata 914
+- `danh_nhan:38`: death year: CSV 1117 vs Wikidata 1116
+- `danh_nhan:39`: birth year: CSV 1066 vs Wikidata 1065
+- `danh_nhan:40`: death year: CSV 1119 vs Wikidata 1094
+- `danh_nhan:44`: death year: CSV 1018 vs Wikidata 1025
+- `danh_nhan:45`: death year: CSV 1159 vs Wikidata 1158
+- `danh_nhan:54`: death year: CSV 1339 vs Wikidata 1340
+- `danh_nhan:77`: birth year: CSV 1287 vs Wikidata 1289
+- `danh_nhan:93`: death year: CSV 1437 vs Wikidata 1449
+- `danh_nhan:97`: birth year: CSV 1397 vs Wikidata 1396
+- `danh_nhan:98`: birth year: CSV 1380 vs Wikidata 1382
+- `danh_nhan:107`: death year: CSV 1442 vs Wikidata 1459
+- `danh_nhan:110`: birth year: CSV 1418 vs Wikidata 1419
+- `danh_nhan:124`: death year: CSV 1521 vs Wikidata 1516
+- `danh_nhan:129`: birth year: CSV 1515 vs Wikidata 1517
+- `danh_nhan:134`: death year: CSV 1592 vs Wikidata 1593
+- `danh_nhan:135`: birth year: CSV 1526 vs Wikidata 1525
+- `danh_nhan:136`: birth year: CSV 1468 vs Wikidata 1476
+- `danh_nhan:137`: birth year: CSV 1553 vs Wikidata 1555
+- `danh_nhan:137`: death year: CSV 1625 vs Wikidata 1628
+- `danh_nhan:140`: birth year: CSV 1603 vs Wikidata 1604
+- `danh_nhan:143`: birth year: CSV 1706 vs Wikidata 1718
+- `danh_nhan:153`: birth year: CSV 1750 vs Wikidata 1751
+- `danh_nhan:160`: death year: CSV 1786 vs Wikidata 1787
+- `danh_nhan:161`: death year: CSV 1775 vs Wikidata 1776
+- `danh_nhan:189`: death year: CSV 1902 vs Wikidata 1901
+- `danh_nhan:192`: birth year: CSV 1757 vs Wikidata 1758
+- `danh_nhan:196`: death year: CSV 1785 vs Wikidata 1784
+- `danh_nhan:200`: birth year: CSV 1764 vs Wikidata 1765
+- `danh_nhan:208`: death year: CSV 1880 vs Wikidata 1884
+- `danh_nhan:218`: birth year: CSV 1838 vs Wikidata 1839
+- `danh_nhan:223`: death year: CSV 1868 vs Wikidata 1866
+- `danh_nhan:224`: death year: CSV 1894 vs Wikidata 1884
+- `danh_nhan:226`: birth year: CSV 1853 vs Wikidata 1852
+- `danh_nhan:226`: death year: CSV 1945 vs Wikidata 1895
+- `danh_nhan:235`: birth year: CSV 1839 vs Wikidata 1838
+- `danh_nhan:238`: birth year: CSV 1844 vs Wikidata 1841
+- `danh_nhan:241`: birth year: CSV 1837 vs Wikidata 1838
+- `danh_nhan:257`: birth year: CSV 1910 vs Wikidata 1906
+- `danh_nhan:261`: birth year: CSV 1867 vs Wikidata 1866
+- `danh_nhan:261`: death year: CSV 1932 vs Wikidata 1923
+- `danh_nhan:268`: birth year: CSV 1870 vs Wikidata 1856
+- `danh_nhan:268`: death year: CSV 1941 vs Wikidata 1914
+- `danh_nhan:269`: birth year: CSV 1868 vs Wikidata 1865
+- `danh_nhan:270`: birth year: CSV 1867 vs Wikidata 1868
+- `danh_nhan:272`: birth year: CSV 1895 vs Wikidata 1896
+- `danh_nhan:274`: death year: CSV 1946 vs Wikidata 1945
+- `danh_nhan:276`: birth year: CSV 1878 vs Wikidata 1890
+- `danh_nhan:277`: birth year: CSV 1905 vs Wikidata 1898
+- `danh_nhan:281`: death year: CSV 1932 vs Wikidata 1933
+- `danh_nhan:282`: death year: CSV 1943 vs Wikidata 1947
+- `danh_nhan:286`: birth year: CSV 1885 vs Wikidata 1884
+- `danh_nhan:290`: birth year: CSV 1883 vs Wikidata 1881
+- `danh_nhan:296`: birth year: CSV 1866 vs Wikidata 1882
+- `danh_nhan:296`: death year: CSV 1932 vs Wikidata 1951
+- `danh_nhan:300`: birth year: CSV 1896 vs Wikidata 1914
+- `danh_nhan:300`: death year: CSV 1974 vs Wikidata 1988
+- `danh_nhan:314`: birth year: CSV 1891 vs Wikidata 1894
+- `danh_nhan:329`: birth year: CSV 1907 vs Wikidata 1908
+- `danh_nhan:339`: birth year: CSV 1910 vs Wikidata 1909
+- `danh_nhan:342`: birth year: CSV 1914 vs Wikidata 1913
+- `danh_nhan:344`: death year: CSV 1999 vs Wikidata 2004
+- `danh_nhan:345`: death year: CSV 2007 vs Wikidata 2006
+- `danh_nhan:349`: birth year: CSV 1914 vs Wikidata 1915
+- `danh_nhan:349`: death year: CSV 2003 vs Wikidata 1988
+- `danh_nhan:360`: birth year: CSV 1913 vs Wikidata 1920
+- `danh_nhan:360`: death year: CSV 2012 vs Wikidata 2021
+- `danh_nhan:361`: birth year: CSV 1905 vs Wikidata 1910
+- `danh_nhan:366`: birth year: CSV 1929 vs Wikidata 1931
+- `danh_nhan:367`: death year: CSV 1950 vs Wikidata 1951
+- `danh_nhan:372`: birth year: CSV 1930 vs Wikidata 1931
+- `danh_nhan:374`: death year: CSV 1968 vs Wikidata 1992
+- `danh_nhan:377`: death year: CSV 1964 vs Wikidata 2014
+- `danh_nhan:378`: death year: CSV 1997 vs Wikidata 1996
+- `danh_nhan:384`: birth year: CSV 1914 vs Wikidata 1913
+- `danh_nhan:386`: birth year: CSV 1915 vs Wikidata 1917
+- `danh_nhan:387`: birth year: CSV 1893 vs Wikidata 1894
+- `danh_nhan:391`: birth year: CSV 1905 vs Wikidata 1906
+- `danh_nhan:432`: birth year: CSV 1908 vs Wikidata 1909
+- `danh_nhan:451`: death year: CSV 1988 vs Wikidata 1998
+- `danh_nhan:452`: death year: CSV 2006 vs Wikidata 2004
+- `danh_nhan:460`: birth year: CSV 1922 vs Wikidata 1919
+- `danh_nhan:468`: birth year: CSV 1913 vs Wikidata 1914
+- `danh_nhan:483`: death year: CSV 2001 vs Wikidata 1998
+- `danh_nhan:485`: birth year: CSV 1921 vs Wikidata 1924
+- `danh_nhan:485`: death year: CSV 2010 vs Wikidata 2001
+- `danh_nhan:490`: birth year: CSV 1928 vs Wikidata 1920
+- `danh_nhan:490`: death year: CSV 2000 vs Wikidata 2001
+- `danh_nhan:492`: birth year: CSV 1912 vs Wikidata 1911
+- `danh_nhan:492`: death year: CSV 1970 vs Wikidata 2009
+- `danh_nhan:494`: birth year: CSV 1919 vs Wikidata 1920
+
+## Warnings
+- `nguyen_thu:1`: missing image
+- `nguyen_thu:3`: missing image
+- `nguyen_thu:4`: missing image
+- `nguyen_thu:5`: missing image
+- `nguyen_thu:6`: missing image
+- `nguyen_thu:7`: missing image
+- `nguyen_thu:8`: missing image
+- `nguyen_thu:9`: missing image
+- `nguyen_thu:10`: missing image
+- `nguyen_thu:11`: missing image
+- `nguyen_thu:12`: missing image
+- `nguyen_thu:13`: missing image
+- `nguyen_thu:14`: missing image
+- `nguyen_thu:15`: missing image
+- `nguyen_thu:16`: missing image
+- `nguyen_thu:17`: missing image
+- `nguyen_thu:18`: missing image
+- `nguyen_thu:24`: missing image
+- `nguyen_thu:25`: missing image
+- `nguyen_thu:26`: missing image
+- `nguyen_thu:28`: missing image
+- `nguyen_thu:29`: missing image
+- `nguyen_thu:30`: missing image
+- `nguyen_thu:32`: missing image
+- `nguyen_thu:33`: missing image
+- `nguyen_thu:34`: missing image
+- `nguyen_thu:36`: missing image
+- `nguyen_thu:37`: missing image
+- `nguyen_thu:38`: missing image
+- `nguyen_thu:39`: missing image
+- `nguyen_thu:40`: missing image
+- `nguyen_thu:44`: missing image
+- `nguyen_thu:50`: missing image
+- `nguyen_thu:51`: missing image
+- `nguyen_thu:52`: missing image
+- `nguyen_thu:53`: missing image
+- `nguyen_thu:54`: missing image
+- `nguyen_thu:55`: missing image
+- `nguyen_thu:56`: missing image
+- `nguyen_thu:60`: missing image
+- `nguyen_thu:62`: missing image
+- `nguyen_thu:63`: missing image
+- `nguyen_thu:64`: missing image
+- `nguyen_thu:65`: missing image
+- `nguyen_thu:66`: missing image
+- `nguyen_thu:67`: missing image
+- `nguyen_thu:68`: missing image
+- `nguyen_thu:69`: missing image
+- `nguyen_thu:70`: missing image
+- `nguyen_thu:71`: missing image
+- `nguyen_thu:74`: missing image
+- `nguyen_thu:75`: missing image
+- `nguyen_thu:77`: missing image
+- `nguyen_thu:78`: missing image
+- `nguyen_thu:79`: missing image
+- `nguyen_thu:81`: missing image
+- `nguyen_thu:82`: missing image
+- `nguyen_thu:85`: missing image
+- `nguyen_thu:88`: missing image
+- `nguyen_thu:89`: missing image
+- `nguyen_thu:90`: missing image
+- `nguyen_thu:91`: missing image
+- `nguyen_thu:92`: missing image
+- `nguyen_thu:93`: missing image
+- `nguyen_thu:94`: missing image
+- `nguyen_thu:95`: missing image
+- `nguyen_thu:96`: missing image
+- `nguyen_thu:97`: missing image
+- `nguyen_thu:98`: missing image
+- `nguyen_thu:99`: missing image
+- `nguyen_thu:100`: missing image
+- `nguyen_thu:101`: missing image
+- `nguyen_thu:103`: missing image
+- `nguyen_thu:104`: missing image
+- `nguyen_thu:105`: missing image
+- `nguyen_thu:106`: missing image
+- `nguyen_thu:122`: missing image
+- `nguyen_thu:123`: missing image
+- `nguyen_thu:124`: missing image
+- `nguyen_thu:125`: missing image
+- `nguyen_thu:126`: missing image
+- `nguyen_thu:127`: missing image
+- `nguyen_thu:129`: missing image
+- `nguyen_thu:132`: missing image
+- `nguyen_thu:137`: missing image
+- `danh_nhan:3`: missing image
+- `danh_nhan:4`: missing image
+- `danh_nhan:5`: missing image
+- `danh_nhan:6`: missing image
+- `danh_nhan:7`: missing image
+- `danh_nhan:9`: missing image
+- `danh_nhan:11`: missing image
+- `danh_nhan:13`: missing image
+- `danh_nhan:15`: missing image
+- `danh_nhan:16`: missing image
+- `danh_nhan:17`: missing image
+- `danh_nhan:18`: missing image
+- `danh_nhan:20`: missing image
+- `danh_nhan:23`: missing image
+- `danh_nhan:25`: missing image
+- `danh_nhan:26`: missing image
+- `danh_nhan:27`: missing image
+- `danh_nhan:28`: missing image
+- `danh_nhan:29`: missing image
+- `danh_nhan:30`: missing image
+- `danh_nhan:31`: missing image
+- `danh_nhan:33`: missing image
+- `danh_nhan:34`: missing image
+- `danh_nhan:35`: missing image
+- `danh_nhan:36`: missing image
+- `danh_nhan:37`: missing image
+- `danh_nhan:39`: missing image
+- `danh_nhan:40`: missing image
+- `danh_nhan:41`: missing image
+- `danh_nhan:42`: missing image
+- `danh_nhan:43`: missing image
+- `danh_nhan:44`: missing image
+- `danh_nhan:45`: missing image
+- `danh_nhan:46`: missing image
+- `danh_nhan:47`: missing image
+- `danh_nhan:48`: missing image
+- `danh_nhan:49`: missing image
+- `danh_nhan:50`: missing image
+- `danh_nhan:52`: missing image
+- `danh_nhan:53`: missing image
+- `danh_nhan:54`: missing image
+- `danh_nhan:55`: missing image
+- `danh_nhan:56`: missing image
+- `danh_nhan:58`: missing image
+- `danh_nhan:59`: missing image
+- `danh_nhan:60`: missing image
+- `danh_nhan:61`: missing image
+- `danh_nhan:62`: missing image
+- `danh_nhan:63`: missing image
+- `danh_nhan:64`: missing image
+- `danh_nhan:65`: missing image
+- `danh_nhan:66`: missing image
+- `danh_nhan:67`: missing image
+- `danh_nhan:70`: missing image
+- `danh_nhan:71`: missing image
+- `danh_nhan:72`: missing image
+- `danh_nhan:73`: missing image
+- `danh_nhan:74`: missing image
+- `danh_nhan:75`: missing image
+- `danh_nhan:76`: missing image
+- `danh_nhan:78`: missing image
+- `danh_nhan:79`: missing image
+- `danh_nhan:80`: missing image
+- `danh_nhan:82`: missing image
+- `danh_nhan:83`: missing image
+- `danh_nhan:84`: missing image
+- `danh_nhan:85`: missing image
+- `danh_nhan:86`: missing image
+- `danh_nhan:87`: missing image
+- `danh_nhan:88`: missing image
+- `danh_nhan:89`: missing image
+- `danh_nhan:91`: missing image
+- `danh_nhan:92`: missing image
+- `danh_nhan:93`: missing image
+- `danh_nhan:94`: missing image
+- `danh_nhan:95`: missing image
+- `danh_nhan:96`: missing image
+- `danh_nhan:97`: missing image
+- `danh_nhan:98`: missing image
+- `danh_nhan:100`: missing image
+- `danh_nhan:101`: missing image
+- `danh_nhan:102`: missing image
+- `danh_nhan:103`: missing image
+- `danh_nhan:104`: missing image
+- `danh_nhan:105`: missing image
+- `danh_nhan:106`: missing image
+- `danh_nhan:107`: missing image
+- `danh_nhan:108`: missing image
+- `danh_nhan:110`: missing image
+- `danh_nhan:111`: missing image
+- `danh_nhan:112`: missing image
+- `danh_nhan:113`: missing image
+- `danh_nhan:114`: missing image
+- `danh_nhan:115`: missing image
+- `danh_nhan:116`: missing image
+- `danh_nhan:117`: missing image
+- `danh_nhan:118`: missing image
+- `danh_nhan:119`: missing image
+- `danh_nhan:120`: missing image
+- `danh_nhan:121`: missing image
+- `danh_nhan:122`: missing image
+- `danh_nhan:123`: missing image
+- `danh_nhan:124`: missing image
+- `danh_nhan:125`: missing image
+- `danh_nhan:127`: missing image
+- `danh_nhan:129`: missing image
+- `danh_nhan:131`: missing image
+- `danh_nhan:133`: missing image
+- `danh_nhan:134`: missing image
+- `danh_nhan:135`: missing image
+- `danh_nhan:137`: missing image
+- `danh_nhan:138`: missing image
+- `danh_nhan:140`: missing image
+- `danh_nhan:141`: missing image
+- `danh_nhan:143`: missing image
+- `danh_nhan:145`: missing image
+- `danh_nhan:146`: missing image
+- `danh_nhan:148`: missing image
+- `danh_nhan:150`: missing image
+- `danh_nhan:151`: missing image
+- `danh_nhan:152`: missing image
+- `danh_nhan:155`: missing image
+- `danh_nhan:156`: missing image
+- `danh_nhan:157`: missing image
+- `danh_nhan:158`: missing image
+- `danh_nhan:161`: missing image
+- `danh_nhan:162`: missing image
+- `danh_nhan:164`: missing image
+- `danh_nhan:166`: missing image
+- `danh_nhan:167`: missing image
+- `danh_nhan:168`: missing image
+- `danh_nhan:169`: missing image
+- `danh_nhan:170`: missing image
+- `danh_nhan:171`: missing image
+- `danh_nhan:174`: missing image
+- `danh_nhan:175`: missing image
+- `danh_nhan:176`: missing image
+- `danh_nhan:179`: missing image
+- `danh_nhan:180`: missing image
+- `danh_nhan:181`: missing image
+- `danh_nhan:183`: missing image
+- `danh_nhan:184`: missing image
+- `danh_nhan:186`: missing image
+- `danh_nhan:187`: missing image
+- `danh_nhan:188`: missing image
+- `danh_nhan:189`: missing image
+- `danh_nhan:190`: missing image
+- `danh_nhan:195`: missing image
+- `danh_nhan:196`: missing image
+- `danh_nhan:197`: missing image
+- `danh_nhan:198`: missing image
+- `danh_nhan:199`: missing image
+- `danh_nhan:200`: missing image
+- `danh_nhan:206`: missing image
+- `danh_nhan:208`: missing image
+- `danh_nhan:210`: missing image
+- `danh_nhan:213`: missing image
+- `danh_nhan:214`: missing image
+- `danh_nhan:215`: missing image
+- `danh_nhan:221`: missing image
+- `danh_nhan:225`: missing image
+- `danh_nhan:226`: missing image
+- `danh_nhan:228`: missing image
+- `danh_nhan:229`: missing image
+- `danh_nhan:231`: missing image
+- `danh_nhan:240`: missing image
+- `danh_nhan:242`: missing image
+- `danh_nhan:243`: missing image
+- `danh_nhan:244`: missing image
+- `danh_nhan:254`: missing image
+- `danh_nhan:255`: missing image
+- `danh_nhan:257`: missing image
+- `danh_nhan:264`: missing image
+- `danh_nhan:266`: missing image
+- `danh_nhan:267`: missing image
+- `danh_nhan:281`: missing image
+- `danh_nhan:282`: missing image
+- `danh_nhan:285`: missing image
+- `danh_nhan:287`: missing image
+- `danh_nhan:288`: missing image
+- `danh_nhan:297`: missing image
+- `danh_nhan:306`: missing image
+- `danh_nhan:307`: missing image
+- `danh_nhan:312`: missing image
+- `danh_nhan:320`: missing image
+- `danh_nhan:325`: missing image
+- `danh_nhan:326`: missing image
+- `danh_nhan:327`: missing image
+- `danh_nhan:329`: missing image
+- `danh_nhan:334`: missing image
+- `danh_nhan:335`: missing image
+- `danh_nhan:336`: missing image
+- `danh_nhan:339`: missing image
+- `danh_nhan:344`: missing image
+- `danh_nhan:345`: missing image
+- `danh_nhan:347`: missing image
+- `danh_nhan:348`: missing image
+- `danh_nhan:349`: missing image
+- `danh_nhan:352`: missing image
+- `danh_nhan:353`: missing image
+- `danh_nhan:354`: missing image
+- `danh_nhan:356`: missing image
+- `danh_nhan:357`: missing image
+- `danh_nhan:359`: missing image
+- `danh_nhan:361`: missing image
+- `danh_nhan:362`: missing image
+- `danh_nhan:364`: missing image
+- `danh_nhan:367`: missing image
+- `danh_nhan:369`: missing image
+- `danh_nhan:371`: missing image
+- `danh_nhan:372`: missing image
+- `danh_nhan:373`: missing image
+- `danh_nhan:374`: missing image
+- `danh_nhan:378`: missing image
+- `danh_nhan:398`: missing image
+- `danh_nhan:399`: missing image
+- `danh_nhan:403`: missing image
+- `danh_nhan:405`: missing image
+- `danh_nhan:406`: missing image
+- `danh_nhan:407`: missing image
+- `danh_nhan:408`: missing image
+- `danh_nhan:409`: missing image
+- `danh_nhan:410`: missing image
+- `danh_nhan:411`: missing image
+- `danh_nhan:412`: missing image
+- `danh_nhan:413`: missing image
+- `danh_nhan:414`: missing image
+- `danh_nhan:416`: missing image
+- `danh_nhan:417`: missing image
+- `danh_nhan:428`: missing image
+- `danh_nhan:429`: missing image
+- `danh_nhan:430`: missing image
+- `danh_nhan:435`: missing image
+- `danh_nhan:440`: missing image
+- `danh_nhan:444`: missing image
+- `danh_nhan:445`: missing image
+- `danh_nhan:446`: missing image
+- `danh_nhan:449`: missing image
+- `danh_nhan:451`: missing image
+- `danh_nhan:452`: missing image
+- `danh_nhan:455`: missing image
+- `danh_nhan:457`: missing image
+- `danh_nhan:458`: missing image
+- `danh_nhan:459`: missing image
+- `danh_nhan:460`: missing image
+- `danh_nhan:461`: missing image
+- `danh_nhan:464`: missing image
+- `danh_nhan:465`: missing image
+- `danh_nhan:466`: missing image
+- `danh_nhan:467`: missing image
+- `danh_nhan:468`: missing image
+- `danh_nhan:469`: missing image
+- `danh_nhan:471`: missing image
+- `danh_nhan:475`: missing image
+- `danh_nhan:478`: missing image
+- `danh_nhan:479`: missing image
+- `danh_nhan:480`: missing image
+- `danh_nhan:481`: missing image
+- `danh_nhan:482`: missing image
+- `danh_nhan:484`: missing image
+- `danh_nhan:485`: missing image
+- `danh_nhan:487`: missing image
+- `danh_nhan:488`: missing image
+- `danh_nhan:489`: missing image
+- `danh_nhan:490`: missing image
+- `danh_nhan:492`: missing image

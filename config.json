@@ -23,7 +23,7 @@
     }
   },
   "crawler": {
-    "userAgent": "ChatToExplore-crawler/0.1 (educational project)",
+    "userAgent": "ChatToExplore-crawler/0.1 (+https://github.com/callmenguyen/ChatToExplore)",
     "cacheDir": "tools/crawler/.cache",
     "requestIntervalSeconds": 0.2,
     "timeoutSeconds": 20,
