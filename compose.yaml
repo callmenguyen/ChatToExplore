@@ -152,6 +152,27 @@ services:
       retries: 6
       start_period: 20m   # first start downloads the model
 
+  search-service:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      args:
+        PACKAGE: search-service
+      additional_contexts:
+        secret-registry: service:secret-registry-service
+    command: ["search-service"]
+    environment:
+      <<: *config
+      SEARCH_HOST: 0.0.0.0
+    volumes:
+      - ./config.json:/app/config.json:ro
+    depends_on: *needs-secrets   # GEMINI_API_KEY is read per request, so it may be set after start
+    healthcheck:
+      test: ["CMD", "search-healthcheck"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+
   seeder:
     build:
       context: .

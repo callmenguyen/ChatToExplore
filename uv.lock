@@ -1589,17 +1589,27 @@ wheels = [
 [[package]]
 name = "search-service"
 version = "0.1.0"
-source = { virtual = "services/search-service" }
+source = { editable = "services/search-service" }
 dependencies = [
+    { name = "cte-config" },
+    { name = "cte-protocol" },
     { name = "google-genai" },
-    { name = "python-dotenv" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "cte-config", editable = "libs/config-py" },
+    { name = "cte-protocol", editable = "libs/protocol-py" },
     { name = "google-genai" },
-    { name = "python-dotenv" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest" }]
 
 [[package]]
 name = "seeder"

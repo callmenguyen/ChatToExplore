@@ -51,6 +51,13 @@
     "maxTexts": 64,
     "device": "cpu"
   },
+  "search": {
+    "host": "127.0.0.1",
+    "port": 7200,
+    "model": "gemini-2.5-flash",
+    "timeoutSeconds": 30,
+    "maxQueryChars": 500
+  },
   "seeder": {
     "figuresFile": "data/figures.json",
     "embeddingsFile": "data/figure-embeddings.json",

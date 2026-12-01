@@ -37,6 +37,11 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `crawler.overridesFile` | path | crawler | manual corrections keyed by `source_key` (DP-10) |
 | `crawler.outDir` | path | crawler | where `figures.json` and `crawl-report.md` are written |
 | `protocol.maxPayloadBytes` | int | all CTE1 services | maximum CTE1 frame payload size in bytes |
+| `search.host` | string | search-service | bind address (compose: `0.0.0.0`) |
+| `search.port` | int | search-service, chat-service | CTE1 port of search-service |
+| `search.model` | string | search-service | Gemini model used with Google Search grounding |
+| `search.timeoutSeconds` | float | search-service | timeout of one Gemini call |
+| `search.maxQueryChars` | int | search-service | longest accepted `SEARCH_REQ.query` (longer → `bad_request`) |
 | `secretRegistry.host` | string | secret-registry-service, secret-env | registry address (server: bind address, clients: where to connect; compose sets both) |
 | `secretRegistry.port` | int | secret-registry-service, secret-env | registry TCP port |
 | `secretRegistry.timeoutSeconds` | float | secret-env, healthcheck | connect/read timeout of a registry call |

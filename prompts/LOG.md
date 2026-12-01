@@ -102,3 +102,8 @@ Mẫu một mục:
 - **Decisions:** Maven verify (Testcontainers), pytest per package, `node --test` and Go were already in CI; added a `docker` job (`docker compose config` + `docker compose build`, buildx, no push, no containers started — not an e2e run). Status-check job names listed in `docs/WORKFLOW.md` for when `main` gets protected.
 - **Verified:** `docker compose build` locally (exit 0); CI run on the PR.
 - **Result:** PR for #23.
+## 2026-12-02 · "tiếp tục làm đến khi xong #27" → `/kessie-skills:proj build #25`
+- **Request:** continue the backlog (search-service).
+- **Decisions:** rewritten as uv package `search_service` (src layout like embedding-service): `SEARCH_REQ/RES`, sources from grounding chunks (unique http(s) only); internet-check hack, `python-dotenv` and the line protocol removed; `GEMINI_API_KEY` fetched with `REGISTRY_GET` per request and a new Gemini client per call; unset key / refusal / unreachable registry / SDK error → `ERROR unavailable` (SDK messages not forwarded, only the exception type and HTTP status, so the key never leaks); config `search.*`; compose service `search-service` (the configured reader).
+- **Verified:** 12 pytest (fake registry server, fake Gemini client); throwaway compose stack: unset key → clear `unavailable` line, key set with `scripts/registry.sh` → used on the next request (fake key rejected by Gemini with 400). Unverified: a real Gemini + Google Search answer (needs the owner's key).
+- **Result:** PR for #25 (Refs: real Gemini call).
