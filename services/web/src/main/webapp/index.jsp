@@ -38,13 +38,16 @@
     </header>
 
     <div class="layout">
-        <aside class="sidebar" id="sidebar" aria-labelledby="sidebar-title">
-            <div class="sidebar__head">
-                <h2 class="sidebar__title" id="sidebar-title">Chưa rõ thời điểm <span class="visually-hidden">— số người:</span> (<span id="unknown-count">…</span>)</h2>
-                <button type="button" class="btn sidebar__close" id="sidebar-close">Đóng</button>
-            </div>
-            <p class="sidebar__note">Những người chưa có năm đủ tin cậy để đặt lên dòng thời gian.</p>
-            <ul class="unknown-list" id="unknown-list"></ul>
+        <aside class="sidebar" id="sidebar" aria-label="Chưa rõ thời điểm">
+            <button type="button" class="btn sidebar__close" id="sidebar-close">Đóng</button>
+            <button type="button" class="unknown-root" id="unknown-root" aria-expanded="true" aria-controls="unknown-list"
+                    aria-describedby="unknown-note">
+                <span class="unknown-root__chevron" aria-hidden="true"></span>
+                <span class="unknown-root__name">Chưa rõ thời điểm</span>
+                <span class="unknown-root__count"><span id="unknown-count">…</span><span class="visually-hidden"> người</span></span>
+            </button>
+            <p class="visually-hidden" id="unknown-note">Những người chưa có năm đủ tin cậy để đặt lên dòng thời gian.</p>
+            <ul class="unknown-tree" id="unknown-list"></ul>
         </aside>
 
         <main class="timeline" id="timeline">

@@ -23,9 +23,8 @@ const feed = new TimelineFeed({
 });
 const renderState = initialLayout();
 const fx = createTimelineFx({ track, chip: document.getElementById('reading-chip'), reduceMotion });
-const layoutRoot = document.querySelector('.layout');
-const mobile = window.matchMedia('(max-width: 768px)');
-const UNKNOWN_HIDDEN_KEY = 'chatToExplore.unknownHidden';
+const unknownRoot = document.getElementById('unknown-root');
+const UNKNOWN_COLLAPSED_KEY = 'chatToExplore.unknownCollapsed';
 let unknownItems = [];
 const detail = createDetailPane({
   root: document.getElementById('detail'),
@@ -107,6 +106,7 @@ async function scrollToFigure(figureId, anchorYear) {
     const entry = unknownList.querySelector(`[data-figure-id="${id}"]`);
     if (!entry) return false;
     openSidebar();
+    setUnknownExpanded(true);
     highlight(entry);
     return true;
   }
@@ -137,31 +137,33 @@ function openFigure(id, opener) {
   document.dispatchEvent(new CustomEvent('figure:open', { detail: { id: figureId } }));
 }
 
-/** "Chưa rõ thời điểm" (TL-19): a toggled stack on the page background; an overlay sheet on phones. */
-function setSidebar(open, { remember = false } = {}) {
-  sidebar.classList.toggle('is-open', open);
-  layoutRoot.classList.toggle('layout--unknown-hidden', !open);
-  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', String(open));
-  if (remember && !mobile.matches) localStorage.setItem(UNKNOWN_HIDDEN_KEY, open ? '0' : '1');
+/** "Chưa rõ thời điểm" (TL-19): its card toggles the child cards; the choice is kept across visits. */
+function setUnknownExpanded(open, { remember = false } = {}) {
+  unknownList.hidden = !open;
+  unknownRoot.setAttribute('aria-expanded', String(open));
+  if (remember) localStorage.setItem(UNKNOWN_COLLAPSED_KEY, open ? '0' : '1');
 }
 
+setUnknownExpanded(localStorage.getItem(UNKNOWN_COLLAPSED_KEY) !== '1');
+unknownRoot.addEventListener('click', () => setUnknownExpanded(unknownList.hidden, { remember: true }));
+
+/** ≤ 768 px: the list is an overlay sheet opened from the top bar. */
 function openSidebar() {
-  setSidebar(true);
+  sidebar.classList.add('is-open');
+  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', 'true');
 }
 
 function closeSidebar() {
-  setSidebar(false);
+  sidebar.classList.remove('is-open');
+  document.getElementById('sidebar-toggle').setAttribute('aria-expanded', 'false');
 }
 
-setSidebar(!mobile.matches && localStorage.getItem(UNKNOWN_HIDDEN_KEY) !== '1');
-mobile.addEventListener('change', (e) => setSidebar(!e.matches && localStorage.getItem(UNKNOWN_HIDDEN_KEY) !== '1'));
-
 document.getElementById('sidebar-toggle').addEventListener('click', () =>
-  setSidebar(!sidebar.classList.contains('is-open'), { remember: true }));
-document.getElementById('sidebar-close').addEventListener('click', () => setSidebar(false, { remember: true }));
+  (sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar()));
+document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (detail.isOpen()) detail.close(); else if (mobile.matches) closeSidebar();
+  if (detail.isOpen()) detail.close(); else closeSidebar();
 });
 
 track.addEventListener('click', (e) => {
@@ -178,6 +180,13 @@ track.addEventListener('keydown', (e) => {
 unknownList.addEventListener('click', (e) => {
   const item = e.target.closest('[data-figure-id]');
   if (item) openFigure(item.dataset.figureId, item);
+});
+unknownList.addEventListener('keydown', (e) => {
+  const item = e.target.closest('[data-figure-id]');
+  if (item && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    openFigure(item.dataset.figureId, item);
+  }
 });
 
 window.chatToExplore = { scrollToFigure };
