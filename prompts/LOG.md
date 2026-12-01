@@ -54,3 +54,8 @@ Mẫu một mục:
 - **Request:** continue the backlog autonomously.
 - **Decisions:** handler/settings API and acceptance tests by Claude (fake encoder + one real tiny-model test from the HF Hub); torch from the PyTorch CPU index on Linux to keep images/CI small; service listens only after the model is loaded and its dimension matches `embedding.dim`; Dockerfile deferred to #22. Implementation by agy (its quota ran out right after; later tasks are implemented by Claude).
 - **Result:** PR for #16.
+
+## 2026-12-01 · standing approval → `/kessie-skills:proj build #17`
+- **Request:** continue the backlog autonomously.
+- **Decisions:** acceptance tests by Claude on real MySQL 8.4 (testcontainers-python) for DP-11…DP-14; agy's quota is exhausted (resets in ~7 days), so Claude implemented the seeder against the locked tests; fixed a bug in Claude's own test fixture (SQL split on `;` inside a migration comment) and re-locked it; embeddings fetched before the transaction; embedded text = identity fields + short info + start of detail, capped by `seeder.embedding.maxChars`.
+- **Result:** PR for #17.

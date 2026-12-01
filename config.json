@@ -36,5 +36,23 @@
     "batchSize": 16,
     "maxTexts": 64,
     "device": "cpu"
+  },
+  "seeder": {
+    "figuresFile": "data/figures.json",
+    "db": {
+      "host": "localhost",
+      "port": 3306,
+      "name": "chattoexplore",
+      "user": "app_rw"
+    },
+    "embedding": {
+      "host": "127.0.0.1",
+      "port": 7300,
+      "timeoutSeconds": 600,
+      "batchSize": 16,
+      "model": "BAAI/bge-m3",
+      "dim": 1024,
+      "maxChars": 2000
+    }
   }
 }
