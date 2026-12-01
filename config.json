@@ -77,5 +77,75 @@
   "cache": {
     "ttlSeconds": 3600,
     "versionTtlSeconds": 30
+  },
+  "secretRegistry": {
+    "host": "127.0.0.1",
+    "port": 7400,
+    "timeoutSeconds": 5,
+    "dataFile": "/data/secrets.enc",
+    "keyFile": "/key/master.key",
+    "keys": {
+      "MYSQL_ROOT_PASSWORD": {
+        "kind": "password",
+        "secret": true,
+        "generate": true,
+        "readers": [
+          "mysql",
+          "migrate"
+        ]
+      },
+      "DB_APP_RW_PASSWORD": {
+        "kind": "password",
+        "secret": true,
+        "generate": true,
+        "readers": [
+          "migrate",
+          "seeder",
+          "web"
+        ]
+      },
+      "DB_CHAT_RO_PASSWORD": {
+        "kind": "password",
+        "secret": true,
+        "generate": true,
+        "readers": [
+          "migrate",
+          "chat-service"
+        ]
+      },
+      "REDIS_PASSWORD": {
+        "kind": "password",
+        "secret": true,
+        "generate": true,
+        "readers": [
+          "redis",
+          "web"
+        ]
+      },
+      "LLM_BASE_URL": {
+        "kind": "url",
+        "secret": false,
+        "generate": false,
+        "readers": [
+          "chat-service"
+        ]
+      },
+      "LLM_API_KEY": {
+        "kind": "token",
+        "secret": true,
+        "generate": false,
+        "readers": [
+          "chat-service"
+        ]
+      },
+      "GEMINI_API_KEY": {
+        "kind": "token",
+        "secret": true,
+        "generate": false,
+        "readers": [
+          "search-service"
+        ]
+      }
+    }
   }
 }

@@ -144,6 +144,37 @@
       "hex": "435445310131000123456789abcdef0123456789abcdef0000003583a364696d02a56d6f64656cab424141492f6267652d6d33a7766563746f727392c4089a99193fcdcc4c3fc4080000803f00000000"
     },
     {
+      "name": "registry_get",
+      "type": 64,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "key": "LLM_BASE_URL"
+      },
+      "hex": "435445310140000123456789abcdef0123456789abcdef0000001281a36b6579ac4c4c4d5f424153455f55524c"
+    },
+    {
+      "name": "registry_value_set",
+      "type": 65,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "key": "LLM_BASE_URL",
+        "value": "https://llm.example.org/v1",
+        "updatedAt": "2026-12-02T10:00:00Z"
+      },
+      "hex": "435445310141000123456789abcdef0123456789abcdef0000005283a36b6579ac4c4c4d5f424153455f55524ca9757064617465644174b4323032362d31322d30325431303a30303a30305aa576616c7565ba68747470733a2f2f6c6c6d2e6578616d706c652e6f72672f7631"
+    },
+    {
+      "name": "registry_value_nil",
+      "type": 65,
+      "requestId": "01234567-89ab-cdef-0123-456789abcdef",
+      "payload": {
+        "key": "GEMINI_API_KEY",
+        "value": null,
+        "updatedAt": null
+      },
+      "hex": "435445310141000123456789abcdef0123456789abcdef0000002683a36b6579ae47454d494e495f4150495f4b4559a9757064617465644174c0a576616c7565c0"
+    },
+    {
       "name": "int_widths",
       "type": 17,
       "requestId": "01234567-89ab-cdef-0123-456789abcdef",

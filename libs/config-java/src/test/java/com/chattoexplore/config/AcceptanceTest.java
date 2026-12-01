@@ -83,7 +83,7 @@ class AcceptanceTest {
     @Test
     void pf03MissingSecretNamesEnvFile() {
         ConfigException e = assertThrows(ConfigException.class, () -> Config.load(conf, Map.of()).secret("DB_APP_RW_PASSWORD"));
-        assertEquals("Missing config: DB_APP_RW_PASSWORD (set it in .env)", e.getMessage());
+        assertEquals("Missing config: DB_APP_RW_PASSWORD (set it in secret-registry-service)", e.getMessage());
     }
 
     @Test

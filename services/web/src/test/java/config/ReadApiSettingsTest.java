@@ -37,7 +37,7 @@ class ReadApiSettingsTest {
     @Test
     void missingRedisPasswordNamesEnvFile() {
         ConfigException e = assertThrows(ConfigException.class, () -> RedisSettings.from(load(Map.of())));
-        assertEquals("Missing config: REDIS_PASSWORD (set it in .env)", e.getMessage());
+        assertEquals("Missing config: REDIS_PASSWORD (set it in secret-registry-service)", e.getMessage());
     }
 
     @Test

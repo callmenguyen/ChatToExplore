@@ -30,6 +30,8 @@ RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --create-home app \
     && mkdir -p /home/app/.cache/huggingface && chown -R app:app /home/app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
+# secrets come from secret-registry-service at start (ADR 0018); compose passes the secret-registry context
+COPY --from=secret-registry /usr/local/bin/secret-env /usr/local/bin/secret-env
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 HF_HOME=/home/app/.cache/huggingface
 WORKDIR /app
 USER app

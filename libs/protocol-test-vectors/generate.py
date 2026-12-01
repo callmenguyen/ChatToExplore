@@ -31,6 +31,9 @@ valid = [
  ("search_res_empty_sources", 0x21, R, {"text": "Không có kết quả.", "sources": []}),
  ("embed_req_two_texts", 0x30, R, {"texts": ["Lê Lợi", "Nguyễn Trãi"]}),
  ("embed_res_bin_vectors", 0x31, R, {"dim": 2, "model": "BAAI/bge-m3", "vectors": [vec(0.6, 0.8), vec(1.0, 0.0)]}),
+ ("registry_get", 0x40, R, {"key": "LLM_BASE_URL"}),
+ ("registry_value_set", 0x41, R, {"key": "LLM_BASE_URL", "value": "https://llm.example.org/v1", "updatedAt": "2026-12-02T10:00:00Z"}),
+ ("registry_value_nil", 0x41, R, {"key": "GEMINI_API_KEY", "value": None, "updatedAt": None}),
  ("int_widths", 0x11, R, {"event": "status", "text": "x", "a": 127, "b": 128, "c": 65536, "d": -33, "e": -40000, "f": 4294967296, "g": True, "h": False}),
 ]
 out = {"maxPayload": MAX, "valid": [], "invalid": []}

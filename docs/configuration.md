@@ -6,13 +6,15 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 ## Rules
 
 - `config.json` (committed, repo root) holds **all** non-secret settings, one section per service.
-- `.env` (git-ignored) holds **only** secrets; `.env.example` lists every key. Compose passes it with `env_file`; for a
-  local run, export it: `set -a && . ./.env && set +a`.
+- **Secrets live only in secret-registry-service** ([ADR 0018](decisions/0018-secret-registry-service.md)); there is
+  no `.env`. In Docker each service gets its secrets from `secret-env` at start. For a run outside Docker, export
+  the variable by hand for that shell.
 - Every service finds `config.json` through the environment variable **`CONFIG_FILE`** (absolute path).
 - An environment variable overrides any `config.json` key. Name = the key path split on dots and camelCase words,
   joined with `_`, uppercased: `web.db.host` → `WEB_DB_HOST`, `web.chatService.port` → `WEB_CHAT_SERVICE_PORT`.
 - Code never supplies a default. A missing or invalid value stops the service at startup with one red line, e.g.
-  `Missing config: web.db.host (set it in config.json)` or `Missing config: DB_APP_RW_PASSWORD (set it in .env)`,
+  `Missing config: web.db.host (set it in config.json)` or
+  `Secret LLM_API_KEY is not set in secret-registry-service (set it: scripts/registry.sh set LLM_API_KEY)`,
   and exit code 1 — no stack trace.
 
 ## Keys
@@ -35,6 +37,12 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `crawler.overridesFile` | path | crawler | manual corrections keyed by `source_key` (DP-10) |
 | `crawler.outDir` | path | crawler | where `figures.json` and `crawl-report.md` are written |
 | `protocol.maxPayloadBytes` | int | all CTE1 services | maximum CTE1 frame payload size in bytes |
+| `secretRegistry.host` | string | secret-registry-service, secret-env | registry address (server: bind address, clients: where to connect; compose sets both) |
+| `secretRegistry.port` | int | secret-registry-service, secret-env | registry TCP port |
+| `secretRegistry.timeoutSeconds` | float | secret-env, healthcheck | connect/read timeout of a registry call |
+| `secretRegistry.dataFile` | path | secret-registry-service | encrypted secrets file (volume `secret-registry-data`) |
+| `secretRegistry.keyFile` | path | secret-registry-service | master key file (volume `secret-registry-key`) |
+| `secretRegistry.keys` | object | secret-registry-service | every secret: `{kind, secret, generate, readers}` (see below) |
 | `embedding.host` | string | embedding-service | TCP bind address |
 | `embedding.port` | int | embedding-service | TCP listen port |
 | `embedding.model` | string | embedding-service | Hugging Face / SentenceTransformer model name |
@@ -61,18 +69,32 @@ Decision: [ADR 0013](decisions/0013-configuration.md). Loaders: `libs/config-jav
 | `web.auth.bcryptCost` | int | web | BCrypt cost factor for password hashes |
 | `web.session.timeoutMinutes` | int | web | server session timeout |
 
-## Secrets (`.env`)
+## Secrets (secret-registry-service)
 
-Create or complete it with `scripts/setup-env.sh` (random passwords for the required keys, prompts for the
-optional ones, never overwrites, never prints values). `docker compose` reads `.env` from the repository root.
+`docker compose up` needs no preparation: `secret-registry-init` creates the master key and generates every
+`generate: true` password on first start (never again, never printed). Keys without `generate` have **no value**
+until the owner sets one; a service that needs an unset key stops with
+`Secret <KEY> is not set in secret-registry-service (set it: scripts/registry.sh set <KEY>)`.
 
-| Variable | Used by | Meaning |
-|---|---|---|
-| `DB_APP_RW_PASSWORD` | web, seeder, migrate | password of MySQL user `app_rw` |
-| `DB_CHAT_RO_PASSWORD` | chat-service, migrate | password of MySQL user `chat_ro` |
-| `MYSQL_ROOT_PASSWORD` | mysql, migrate | MySQL root password |
-| `REDIS_PASSWORD` | web, redis | Redis password |
-| `LLM_BASE_URL`, `LLM_API_KEY` | chat-service | owner's OpenAI-compatible server (URL changes per Colab run) |
-| `GEMINI_API_KEY` | search-service | Google Search grounding |
+```bash
+scripts/registry.sh keys              # what exists; generated passwords cannot be set
+scripts/registry.sh show              # status of every key; secret values appear only as "set"
+scripts/registry.sh set LLM_BASE_URL  # prompts (hidden for secrets) or reads stdin; applies without restart
+```
 
-Add each new key to this file in the same PR that starts reading it.
+| Key | kind | Generated | Readers | Meaning |
+|---|---|---|---|---|
+| `MYSQL_ROOT_PASSWORD` | password | yes | mysql, migrate | MySQL root password |
+| `DB_APP_RW_PASSWORD` | password | yes | migrate, seeder, web | password of MySQL user `app_rw` |
+| `DB_CHAT_RO_PASSWORD` | password | yes | migrate, chat-service | password of MySQL user `chat_ro` |
+| `REDIS_PASSWORD` | password | yes | redis, web | Redis password |
+| `LLM_BASE_URL` | url | no | chat-service | owner's OpenAI-compatible server (`http(s)://host[:port][/path]`) |
+| `LLM_API_KEY` | token | no | chat-service | API key of that server |
+| `GEMINI_API_KEY` | token | no | search-service | Google Search grounding |
+
+`readers` are Compose service names: a request from any other container is answered `forbidden`. Add a new
+secret to `secretRegistry.keys` (with its readers) in the same PR that starts reading it, and wrap the
+service's command with `secret-env KEY -- …`.
+
+Backups: copy **both** volumes; the data volume alone cannot be decrypted, and losing the key volume loses
+every secret (`init` refuses to overwrite a data file it cannot read).

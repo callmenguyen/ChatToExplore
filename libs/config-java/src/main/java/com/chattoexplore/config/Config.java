@@ -219,7 +219,7 @@ public final class Config {
         Objects.requireNonNull(name, "name");
         String val = env.get(name);
         if (val == null || val.isBlank()) {
-            throw new ConfigException("Missing config: " + name + " (set it in .env)", name, ".env");
+            throw new ConfigException("Missing config: " + name + " (set it in secret-registry-service)", name, "secret-registry-service");
         }
         return val;
     }

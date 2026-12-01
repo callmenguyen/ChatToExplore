@@ -53,6 +53,26 @@ jobs:
               echo "::endgroup::"
             fi
           done
+  go:
+    name: Go modules (unit tests only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: services/secret-registry-service/go.mod
+          cache: false
+      - name: CTE1 codec and secret-registry-service (vet, gofmt, race tests)
+        run: |
+          set -e
+          for d in libs/protocol-go services/secret-registry-service; do
+            echo "::group::$d"
+            (cd "$d" && test -z "$(gofmt -l .)" && go vet ./... && go test -race -count=1 ./...)
+            echo "::endgroup::"
+          done
   js:
     name: JS unit tests
     runs-on: ubuntu-latest

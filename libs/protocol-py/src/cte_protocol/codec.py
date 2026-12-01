@@ -28,6 +28,8 @@ class MessageType(IntEnum):
     SEARCH_RES = 0x21
     EMBED_REQ = 0x30
     EMBED_RES = 0x31
+    REGISTRY_GET = 0x40
+    REGISTRY_VALUE = 0x41
 
 
 @dataclass(frozen=True)

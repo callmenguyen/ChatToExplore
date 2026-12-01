@@ -21,3 +21,4 @@ One file per decision, `NNNN-short-title.md`. An accepted ADR is not edited; a c
 | [0015](0015-rejected-http-between-services.md) | HTTP/JSON (or gRPC) between internal services | Rejected |
 | [0016](0016-design-system.md) | Design system: warm editorial theme adapted from the "claude" DESIGN.md analysis | Accepted (2026-12-01) |
 | [0017](0017-precomputed-embeddings.md) | Ship precomputed figure embeddings with the dataset | Accepted (2026-12-02) |
+| [0018](0018-secret-registry-service.md) | secret-registry-service holds every secret; .env is gone | Accepted (2026-12-02) |
