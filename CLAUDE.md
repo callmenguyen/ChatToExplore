@@ -23,7 +23,7 @@ Project type: multi-user web app (reduced) + internal services + data pipeline (
 
 ## Layout (ADR 0003)
 
-- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors both must match.
+- `services/<name>/` — one service each (`web` is a Maven module of the root `pom.xml`; Python services are uv workspace members of the root `pyproject.toml`); `libs/protocol-java`, `libs/protocol-py` — shared TCP codecs; `libs/protocol-test-vectors` — shared byte vectors both must match; `libs/config-java`, `libs/config-py` — config loaders (`docs/configuration.md`).
 - `legacy/chat_executor/` — old local-LLM executor, outside the build graph until #26 replaces it.
 - `tools/crawler/` — dataset crawler; `data/` — source CSVs, `figures.json`, `overrides.json`, crawl report.
 - `db/migrations/` — Flyway SQL; `docs/` — spec (`RequirementsOutline.md`, `modules/`), ADRs, protocol.
