@@ -84,7 +84,7 @@
                 <!-- runtime classpath for the Docker image: target/lib/*.jar -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.9.0</version>
+                <version>3.11.0</version>
                 <executions>
                     <execution>
                         <id>copy-runtime-deps</id>
